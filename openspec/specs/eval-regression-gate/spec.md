@@ -49,3 +49,29 @@ Invoking the runner with `--update-baseline` MUST replace `evals/baselines/<dest
 #### Scenario: Update writes the baseline
 - **WHEN** the runner is invoked with `--update-baseline` after a successful score pass
 - **THEN** the destination baseline file equals the current report and the exit code is zero
+
+### Requirement: Gate reports suite size against §11.2 minima
+The eval runner report MUST include the count of non-quarantined cases scored and the count of distinct destinations represented. When non-quarantined cases are fewer than 24 or destinations are fewer than 3, the report MUST include an explicit `SUITE_UNDERSIZED` marker. That marker MUST NOT by itself rewrite baselines. Slice 8 rollout checklists MUST treat `SUITE_UNDERSIZED` as blocking production stage pass even when case-level pass rate is 1.0.
+
+#### Scenario: Undersized suite prints SUITE_UNDERSIZED
+- **WHEN** the runner scores 19 non-quarantined cases across one destination
+- **THEN** the report includes `SUITE_UNDERSIZED` and the case counts
+
+#### Scenario: Meeting minima omits the undersized marker
+- **WHEN** the runner scores at least 24 non-quarantined cases across at least 3 destinations
+- **THEN** the report does not include `SUITE_UNDERSIZED`
+
+### Requirement: The eval report aggregates coherence and feasibility
+Each eval run report MUST include per-case and aggregate geographic coherence and schedule feasibility, computed with the existing pure metric definitions. A case with too few stops to score coherence MUST report no value for it. A missing value MUST be null and MUST NOT be written as zero. These metrics MUST be report-only until a tolerance derived from measured variance exists for them, after which they MAY gate under the existing tolerance rules.
+
+#### Scenario: Report carries both metrics
+- **WHEN** a run completes over a suite
+- **THEN** the report contains coherence and feasibility per case and in aggregate
+
+#### Scenario: Single-stop day has no coherence value
+- **WHEN** a case has fewer than two stops in every day
+- **THEN** its coherence value is null in the report
+
+#### Scenario: Metrics without a tolerance do not gate
+- **WHEN** no derived tolerance exists for coherence
+- **THEN** a change in coherence does not change the gate exit code

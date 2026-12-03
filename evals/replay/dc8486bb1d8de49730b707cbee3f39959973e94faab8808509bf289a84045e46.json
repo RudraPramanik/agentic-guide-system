@@ -5,13 +5,13 @@
   "tool_calls": [
     {
       "name": "search_places",
-      "arguments_json": "{\"query\":\"Darjeeling attractions\",\"top_k\":10}"
+      "arguments_json": "{\"query\":\"Batasia Loop\",\"top_k\":5}"
     }
   ],
   "usage": {
     "prompt_tokens": 672,
-    "completion_tokens": 301,
-    "total_tokens": 973
+    "completion_tokens": 219,
+    "total_tokens": 891
   },
   "retry_count": 0
 }

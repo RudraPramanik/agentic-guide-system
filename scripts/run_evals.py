@@ -5,6 +5,7 @@ Usage:
   python scripts/run_evals.py --destination darjeeling --update-baseline
   python scripts/run_evals.py --destination darjeeling --fixtures-only
   python scripts/run_evals.py --destination darjeeling --replay
+  python scripts/run_evals.py --destination darjeeling --record
 
 Loads cases from evals/golden/<destination>/*.json, scores via
 src.evaluation.scorers.score_case, writes evals/runs/<ts>-<sha>.json,
@@ -12,6 +13,10 @@ diffs against evals/baselines/<destination>.json.
 
 With empty LLM_API_KEY (or --fixtures-only), uses evals/fixtures/<case-id>.json
 instead of PlannerService.generate.
+
+``--record`` runs live generate and writes missing LLM fixtures under
+evals/replay/ (via use_llm_replay("record")). ``--replay`` serves those
+fixtures and never calls the provider. The two flags are mutually exclusive.
 """
 
 from __future__ import annotations
@@ -32,8 +37,20 @@ if str(ROOT) not in sys.path:
 
 from src.evaluation.golden import GoldenCaseError, load_golden_cases  # noqa: E402
 from src.evaluation.judge.judge import DEFAULT_SAMPLE_SIZE, judge_case  # noqa: E402
-from src.evaluation.metrics import duplicate_stop_count  # noqa: E402
+from src.evaluation.metrics import (  # noqa: E402
+    duplicate_stop_count,
+    geographic_coherence_km,
+    schedule_feasibility,
+)
 from src.evaluation.scorers import score_case  # noqa: E402
+from src.evaluation.suite_inventory import (  # noqa: E402
+    inventory_schema_v2,
+    suite_undersized_marker,
+)
+from src.travel_engine.travel_rules import (  # noqa: E402
+    ACTIVE_DAY_VISIT_BUDGET_MIN,
+    MAX_DAILY_TRAVEL_MIN,
+)
 
 
 def _git_sha() -> str:
@@ -161,6 +178,89 @@ def _stop_place_ids(state: dict[str, Any]) -> list[str]:
             if isinstance(stop, dict) and stop.get("place_id"):
                 ids.append(str(stop["place_id"]))
     return ids
+
+
+def _stop_coords(state: dict[str, Any]) -> list[tuple[float, float]]:
+    """Lat/lng pairs from itinerary stops. Skips stops missing either coordinate."""
+    itinerary = state.get("itinerary") or {}
+    days = itinerary.get("days") if isinstance(itinerary, dict) else None
+    if not isinstance(days, list):
+        return []
+    coords: list[tuple[float, float]] = []
+    for day in days:
+        if not isinstance(day, dict):
+            continue
+        for stop in day.get("stops") or []:
+            if not isinstance(stop, dict):
+                continue
+            lat = stop.get("lat", stop.get("latitude"))
+            lng = stop.get("lng", stop.get("longitude"))
+            if isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
+                coords.append((float(lat), float(lng)))
+    return coords
+
+
+def _day_visit_travel_pairs(
+    state: dict[str, Any],
+) -> list[tuple[int, int]] | None:
+    """Per-day (visit_min, travel_min). None when durations are absent on all days."""
+    itinerary = state.get("itinerary") or {}
+    days = itinerary.get("days") if isinstance(itinerary, dict) else None
+    if not isinstance(days, list) or not days:
+        return []
+    pairs: list[tuple[int, int]] = []
+    scored_any = False
+    for day in days:
+        if not isinstance(day, dict):
+            continue
+        stops = day.get("stops") or []
+        if not isinstance(stops, list) or not stops:
+            pairs.append((0, 0))
+            scored_any = True
+            continue
+        visit = 0
+        travel = 0
+        day_scored = False
+        for stop in stops:
+            if not isinstance(stop, dict):
+                continue
+            if "visit_duration_min" in stop:
+                visit += int(stop.get("visit_duration_min") or 0)
+                day_scored = True
+            if "travel_time_min" in stop:
+                travel += int(stop.get("travel_time_min") or 0)
+                day_scored = True
+        if day_scored:
+            scored_any = True
+            pairs.append((visit, travel))
+    if not scored_any:
+        return None
+    return pairs
+
+
+def _case_report_metrics(state: dict[str, Any]) -> dict[str, Any]:
+    coherence = geographic_coherence_km(_stop_coords(state))
+    day_pairs = _day_visit_travel_pairs(state)
+    if day_pairs is None:
+        feasibility: float | None = None
+    else:
+        feasibility = schedule_feasibility(
+            day_pairs,
+            ACTIVE_DAY_VISIT_BUDGET_MIN,
+            MAX_DAILY_TRAVEL_MIN,
+        )
+    return {
+        "duplicate_stop_count": duplicate_stop_count(_stop_place_ids(state)),
+        "geographic_coherence_km": coherence,
+        "schedule_feasibility": feasibility,
+    }
+
+
+def _mean_or_null(values: list[float | None]) -> float | None:
+    present = [v for v in values if v is not None]
+    if not present:
+        return None
+    return sum(present) / len(present)
 
 
 def _load_tolerances() -> dict[str, Any]:
@@ -302,14 +402,17 @@ def _run_retrieval_suite(update_baseline: bool) -> int:
 
 async def _amain(args: argparse.Namespace) -> int:
     if getattr(args, "suite", None) == "location":
-        # Pure fixtures; --replay is accepted and does not open provider fixtures.
+        # Pure fixtures; --replay/--record are accepted and do not open provider fixtures.
         return _run_location_suite()
     if getattr(args, "suite", None) == "retrieval":
         return _run_retrieval_suite(bool(args.update_baseline))
-    if args.replay:
+    if args.replay and args.record:
+        raise SystemExit("use only one of --replay or --record")
+    if args.replay or args.record:
         from src.core.llm.client import use_llm_replay
 
-        with use_llm_replay("replay"):
+        mode = "record" if args.record else "replay"
+        with use_llm_replay(mode):
             return await _run_suite(args)
     return await _run_suite(args)
 
@@ -336,6 +439,7 @@ async def _run_suite(args: argparse.Namespace) -> int:
             )
             judgments.append({"id": case["id"], **judgment})
         quarantined = _is_quarantined(case)
+        case_metrics = _case_report_metrics(state)
         results.append(
             {
                 "id": case["id"],
@@ -343,7 +447,7 @@ async def _run_suite(args: argparse.Namespace) -> int:
                 "reasons": list(verdict.reasons),
                 "mode": mode,
                 "quarantined": quarantined,
-                "duplicate_stop_count": duplicate_stop_count(_stop_place_ids(state)),
+                **case_metrics,
             }
         )
 
@@ -351,6 +455,8 @@ async def _run_suite(args: argparse.Namespace) -> int:
     quarantined_rows = [row for row in results if row["quarantined"]]
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     sha = _git_sha()
+    inventory = inventory_schema_v2(ROOT / "evals" / "golden")
+    undersized = suite_undersized_marker(inventory)
     report = {
         "destination": dest,
         "timestamp": ts,
@@ -362,13 +468,34 @@ async def _run_suite(args: argparse.Namespace) -> int:
         "judge": judgments,
         "metrics": {
             "duplicate_stop_count": sum(row["duplicate_stop_count"] for row in gate),
+            "geographic_coherence_km": _mean_or_null(
+                [row.get("geographic_coherence_km") for row in gate]
+            ),
+            "schedule_feasibility": _mean_or_null(
+                [row.get("schedule_feasibility") for row in gate]
+            ),
+        },
+        "suite_inventory": {
+            "non_quarantined_count": inventory["non_quarantined_count"],
+            "destination_count": inventory["destination_count"],
+            "destinations": inventory["destinations"],
+            "composition_gaps": inventory["composition_gaps"],
+            "suite_undersized": inventory["suite_undersized"],
         },
     }
+    if undersized is not None:
+        report["suite_undersized_marker"] = undersized
     runs_dir = ROOT / "evals" / "runs"
     runs_dir.mkdir(parents=True, exist_ok=True)
     run_path = runs_dir / f"{ts}-{sha}.json"
     run_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(f"wrote {run_path}")
+    if undersized is not None:
+        print(
+            f"{undersized} non_quarantined={inventory['non_quarantined_count']} "
+            f"destinations={inventory['destination_count']}",
+            file=sys.stderr,
+        )
 
     code, messages = finish_run(
         report,
@@ -401,6 +528,11 @@ def main() -> None:
         "--replay",
         action="store_true",
         help="Serve LLM calls from evals/replay. Does not call the provider.",
+    )
+    parser.add_argument(
+        "--record",
+        action="store_true",
+        help="Live generate and write LLM fixtures under evals/replay/.",
     )
     parser.add_argument(
         "--suite",

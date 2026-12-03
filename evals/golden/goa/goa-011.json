@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "goa-011",
+  "destination": "Goa",
+  "raw_input": "Fort Aguada landmark versus Goa region",
+  "case_type": "landmark_vs_city",
+  "labels": [
+    "goa",
+    "landmark"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Fort Aguada"
+  ]
+}

@@ -12,12 +12,15 @@ from uuid import UUID
 from geoalchemy2.shape import to_shape
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import flag_modified
 
+from src.config import get_settings
 from src.core.exceptions import NotFoundError
 from src.core.pagination import PageParams
 from src.destinations.repository import DestinationRepository
 from src.evaluation.service import EvaluationService
-from src.config import get_settings
+from src.geo.overpass import fetch_lodging
+from src.location_intelligence.confidence import haversine_km
 from src.places.opening_hours import apply_hours
 from src.places.repository import PlaceRepository
 from src.planner.routing_provider import get_routing_provider
@@ -37,6 +40,7 @@ from src.travel_engine.trip_validator import (
     validate_trip,
 )
 from src.trips.exceptions import (
+    LodgingSuggestionNotFoundError,
     TripAlreadyClaimedError,
     TripEditValidationError,
     TripForbiddenError,
@@ -45,6 +49,7 @@ from src.trips.exceptions import (
     TripStopNotFoundError,
     TripVersionConflictError,
 )
+from src.trips.schemas import LodgingSuggestionOut, TripStaysOut
 from src.trips.models import (
     EditType,
     GeometryProvenance,
@@ -104,6 +109,26 @@ def _search_area_args(trip: Trip) -> tuple[tuple[float, float] | None, float | N
     except (TypeError, ValueError):
         return None, None
     return (float(lat), float(lng)), radius_km
+
+
+def _stays_query_area(
+    trip: Trip, base_lat: float, base_lng: float
+) -> tuple[float, float, float, bool]:
+    """Return (center_lat, center_lng, radius_km, fallback_used) for lodging search."""
+    area = trip.search_area if isinstance(trip.search_area, dict) else None
+    if isinstance(area, dict) and area.get("strategy") == "radius":
+        center, radius = _search_area_args(trip)
+        if center is not None and radius is not None and radius > 0 and radius == radius:
+            return center[0], center[1], float(radius), False
+    settings = get_settings()
+    radius_km = min(
+        float(settings.LOCATION_CITY_FALLBACK_RADIUS_KM),
+        float(settings.LOCATION_MAX_RADIUS_KM),
+    )
+    return base_lat, base_lng, radius_km, True
+
+
+_STAYS_CAP = 8
 
 
 def _provenance_for_polyline(polyline: str | None) -> GeometryProvenance:
@@ -574,6 +599,7 @@ class TripService:
         before: list[dict[str, Any]],
         edit_type: EditType,
         place_id: UUID | None = None,
+        commit: bool = True,
     ) -> Trip:
         lookup = legs_to_lookup(legs)
         poly_map = _polyline_by_place_id(ordered_for_poly, leg_polylines)
@@ -670,7 +696,8 @@ class TripService:
                 payload={"before": before, "after": after},
             )
             await EvaluationService(self.session).mark_trip_edited(trip.id)
-            await self.session.commit()
+            if commit:
+                await self.session.commit()
         except Exception:
             await self.session.rollback()
             raise
@@ -1129,6 +1156,202 @@ class TripService:
         if trip is None:
             raise TripNotFoundError(trip_id=str(trip_id))
         return await self.claim_for_user(trip, user_id, session_id)
+
+    def _day_centroids(self, trip: Trip) -> list[tuple[float, float]]:
+        """Centroid of routed stops per day that has at least one stop with coords."""
+        by_day: dict[int, list[tuple[float, float]]] = defaultdict(list)
+        for tp in trip.places or []:
+            if _canonical_enabled() and not _is_routed(tp):
+                continue
+            place = getattr(tp, "place", None)
+            if place is None:
+                continue
+            point = to_shape(place.location)
+            by_day[int(tp.day_number)].append((float(point.y), float(point.x)))
+        centroids: list[tuple[float, float]] = []
+        for coords in by_day.values():
+            if not coords:
+                continue
+            lat = sum(c[0] for c in coords) / len(coords)
+            lng = sum(c[1] for c in coords) / len(coords)
+            centroids.append((lat, lng))
+        return centroids
+
+    def _rank_lodging(
+        self,
+        places: list[Any],
+        *,
+        base_lat: float,
+        base_lng: float,
+        center_lat: float,
+        center_lng: float,
+        radius_km: float,
+        centroids: list[tuple[float, float]],
+    ) -> list[LodgingSuggestionOut]:
+        scored: list[tuple[float, float, LodgingSuggestionOut]] = []
+        for place in places:
+            point = to_shape(place.location)
+            lat, lng = float(point.y), float(point.x)
+            if haversine_km(lat, lng, center_lat, center_lng) > radius_km:
+                continue
+            dist_base = haversine_km(lat, lng, base_lat, base_lng)
+            if centroids:
+                dist_cluster = min(
+                    haversine_km(lat, lng, c_lat, c_lng) for c_lat, c_lng in centroids
+                )
+            else:
+                dist_cluster = dist_base
+            scored.append(
+                (
+                    dist_base,
+                    dist_cluster,
+                    LodgingSuggestionOut(
+                        place_id=place.id,
+                        name=place.name,
+                        lat=lat,
+                        lng=lng,
+                        category="lodging",
+                        distance_to_base_km=round(dist_base, 3),
+                        price_status="unknown",
+                        availability_status="unknown",
+                    ),
+                )
+            )
+        scored.sort(key=lambda row: (row[0], row[1]))
+        return [row[2] for row in scored[:_STAYS_CAP]]
+
+    async def list_stays(
+        self,
+        trip_id: UUID,
+        *,
+        user_id: UUID | None,
+        session_id: str | None,
+    ) -> TripStaysOut:
+        """Rank lodging near the trip base. Does not write TripPlace rows."""
+        if not get_settings().LODGING_V1_ENABLED:
+            return TripStaysOut(suggestions=[], fallback_used=False)
+
+        trip = await self.get_for_access(
+            trip_id, user_id=user_id, session_id=session_id
+        )
+        dest = await self._dest_repo.get_by_id(trip.destination_id)
+        if dest is None:
+            raise NotFoundError(
+                message="Destination not found",
+                details={"id": str(trip.destination_id)},
+            )
+        base_lat, base_lng = self._resolve_base(trip, dest)
+        center_lat, center_lng, radius_km, fallback_used = _stays_query_area(
+            trip, base_lat, base_lng
+        )
+
+        place_repo = PlaceRepository(self.session)
+        lodging_count = await place_repo.count_lodging_for_destination(dest.id)
+        if lodging_count == 0:
+            pois = await fetch_lodging(center_lat, center_lng, radius_km)
+            for poi in pois:
+                await place_repo.upsert_lodging(poi, dest.id)
+            await self.session.commit()
+
+        lodging = await place_repo.list_lodging_for_destination(dest.id)
+        suggestions = self._rank_lodging(
+            lodging,
+            base_lat=base_lat,
+            base_lng=base_lng,
+            center_lat=center_lat,
+            center_lng=center_lng,
+            radius_km=radius_km,
+            centroids=self._day_centroids(trip),
+        )
+        return TripStaysOut(suggestions=suggestions, fallback_used=fallback_used)
+
+    async def set_base_from_stay(
+        self,
+        trip_id: UUID,
+        place_id: UUID,
+        user_id: UUID,
+        *,
+        routing: RoutingProvider | None = None,
+        expected_version: int | None = None,
+    ) -> Trip:
+        """Set trip base from a current lodging suggestion and reoptimize days."""
+        if not get_settings().LODGING_V1_ENABLED:
+            raise LodgingSuggestionNotFoundError()
+
+        trip = await self._load_owned_trip(trip_id, user_id)
+        self._guard_version(trip, expected_version)
+        dest = await self._dest_repo.get_by_id(trip.destination_id)
+        if dest is None:
+            raise NotFoundError(
+                message="Destination not found",
+                details={"id": str(trip.destination_id)},
+            )
+
+        stays = await self.list_stays(
+            trip_id, user_id=user_id, session_id=trip.session_id
+        )
+        match = next((s for s in stays.suggestions if s.place_id == place_id), None)
+        if match is None:
+            raise LodgingSuggestionNotFoundError()
+
+        # Reload after list_stays may have committed lodging upserts.
+        trip = await self._load_owned_trip(trip_id, user_id)
+        self._guard_version(trip, expected_version)
+
+        prefs = dict(trip.preferences or {})
+        prefs["base_lat"] = match.lat
+        prefs["base_lng"] = match.lng
+        trip.preferences = prefs
+        flag_modified(trip, "preferences")
+        await self.session.flush()
+
+        provider = self._routing_or(routing)
+        days_with_stops = sorted(
+            {
+                int(tp.day_number)
+                for tp in (trip.places or [])
+                if (not _canonical_enabled()) or _is_routed(tp)
+            }
+        )
+        try:
+            for day in days_with_stops:
+                day_stops = self._routed_for_day(trip, day)
+                if not day_stops:
+                    continue
+                before = _snapshot_day(day_stops)
+                scored = [_hydrate_scored(tp) for tp in day_stops]
+                result = await self._optimize_day(
+                    scored, match.lat, match.lng, provider
+                )
+                _reject_if_dropped(result)
+                scheduled = self._schedule_mutated_day(
+                    result.ordered, result.legs, preserve_order=False
+                )
+                self._validate_full_trip(
+                    trip,
+                    day,
+                    _day_plan_from_scheduled(scheduled, result.legs),
+                    edit_type=EditType.REOPTIMIZE_DAY,
+                )
+                trip = await self._persist_day_and_audit(
+                    trip,
+                    day,
+                    scheduled=scheduled,
+                    legs=result.legs,
+                    ordered_for_poly=result.ordered,
+                    leg_polylines=result.leg_polylines,
+                    before=before,
+                    edit_type=EditType.REOPTIMIZE_DAY,
+                    commit=False,
+                )
+            await self.session.commit()
+        except Exception:
+            await self.session.rollback()
+            raise
+
+        loaded = await self.repo.get_with_places(trip.id)
+        assert loaded is not None
+        return loaded
 
     def build_geojson(self, trip: Trip) -> dict[str, Any]:
         """

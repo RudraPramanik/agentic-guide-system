@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "man-002",
+  "destination": "Manali",
+  "raw_input": "Hadimba temple day trip from Manali town",
+  "case_type": "landmark_vs_city",
+  "labels": [
+    "manali",
+    "landmark"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12,
+    "readiness_score_min": 0.2
+  },
+  "must_include_places": [
+    "Hadimba"
+  ]
+}

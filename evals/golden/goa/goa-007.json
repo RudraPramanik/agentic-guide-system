@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "goa-007",
+  "destination": "Goa",
+  "raw_input": "3 days Goa beach names that often duplicate",
+  "case_type": "duplicate_prone",
+  "labels": [
+    "goa",
+    "dedup"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 3,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Calangute"
+  ]
+}

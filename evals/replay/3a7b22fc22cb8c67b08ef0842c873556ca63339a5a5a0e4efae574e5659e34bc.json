@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling’s Hills & Heritage\", \"narrative\": \"Begin with visits to Tenzing Rock and Gombu Rock, taking in the surrounding landscapes. Continue to the Natural history museum, then pay respects at the Gandhi statue. Afterward, unwind at Nightingale Park, and end the day at the Tomb of Tenzing Norgay.\"}, {\"day\": 2, \"title\": \"Sunrise Views & Memorial Reflection\", \"narrative\": \"Start with a trip to Tiger Hill for expansive views, then head to the War Memorial at Batasia Loop for a moment of cultural significance.\"}]}",
+  "usage": {
+    "prompt_tokens": 1849,
+    "completion_tokens": 3636,
+    "total_tokens": 5485
+  },
+  "retry_count": 0
+}

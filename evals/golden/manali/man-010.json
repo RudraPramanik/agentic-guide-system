@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "man-010",
+  "destination": "Manali",
+  "raw_input": "1 day Manali to Rohtang-scale distance stay feasible",
+  "case_type": "over_travel_budget",
+  "labels": [
+    "manali",
+    "budget"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 1,
+    "max_tool_calls": 12
+  }
+}

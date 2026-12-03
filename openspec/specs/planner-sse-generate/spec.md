@@ -168,3 +168,31 @@ On a cache miss, the generate path MUST emit `preferences_done` after preference
 #### Scenario: Preferences and phase events appear before terminal on cold path
 - **WHEN** a cold generate runs past preference parsing into the tool loop
 - **THEN** the stream includes `preferences_done` and at least one `phase_changed` before the terminal event
+
+### Requirement: Reasoning defaults do not change the generate stream
+While `REASONING_LAYER_ENABLED` is false, `POST /api/v1/planner/generate` MUST emit the same SSE event names as today. `itinerary_done` MUST NOT gain a reasoning field, a priority list, or critic notes. `tool_done` MUST keep the fields `name`, `ok`, `code`, and `ms` only. A shadow pass MUST NOT add an event. The preference-cache key for that request MUST stay the flag-off key.
+
+While `REASONING_LAYER_ENABLED` is true, event names and those `itinerary_done` and `tool_done` fields MUST stay the same. The itinerary body MAY differ because ranking used priorities. The cache key MUST use the reasoning suffix.
+
+#### Scenario: Flag off adds no reasoning field
+- **WHEN** a generate completes with `REASONING_LAYER_ENABLED` false and the sample rate 0
+- **THEN** the SSE event names match the current contract and `itinerary_done` has no reasoning field
+
+#### Scenario: Shadow adds no event
+- **WHEN** a generate is sampled for shadow and the control path emits `itinerary_done`
+- **THEN** the event list does not contain a shadow or critic event
+
+#### Scenario: Layer on keeps the event names
+- **WHEN** `REASONING_LAYER_ENABLED` is true and generate emits `itinerary_done`
+- **THEN** the event name is still `itinerary_done` and its data fields are the itinerary, day count, and the existing optional trip id and accommodation label
+
+### Requirement: Generate does not enrich the guidebook
+`POST /planner/generate` MUST NOT call a lodging provider or a media provider, and the planner service MUST NOT import the media package. SSE event names, the `itinerary_done` payload, and the display-only `accommodation_label` echo MUST stay as they are. With `LODGING_V1_ENABLED` and `MEDIA_ENRICH_ENABLED` both false, a generate replay MUST match the flag-off baseline. `PLANNER_GENERATION_TIMEOUT_SECONDS` MUST stay 45.
+
+#### Scenario: Flags off leave generate unchanged
+- **WHEN** both guidebook flags are false and a generate request runs
+- **THEN** the SSE event names match the frozen sequence and no lodging or media HTTP call is made
+
+#### Scenario: A saved trip does not wait on stays
+- **WHEN** generate persists a trip
+- **THEN** the terminal event is not delayed by a lodging or media lookup

@@ -5,12 +5,7 @@ from __future__ import annotations
 import math
 
 import httpx
-from tenacity import (
-    retry,
-    retry_if_exception_type,
-    stop_after_attempt,
-    wait_fixed,
-)
+from tenacity import RetryCallState, retry, retry_if_exception_type
 
 from src.config import get_settings
 from src.core.observability.logging import get_logger
@@ -67,9 +62,17 @@ def _fallback_route(waypoints: list[tuple[float, float]]) -> RouteResult:
     return result
 
 
+def _osrm_stop(retry_state: RetryCallState) -> bool:
+    return retry_state.attempt_number >= max(1, get_settings().OSRM_REQUEST_MAX_ATTEMPTS)
+
+
+def _osrm_wait(_retry_state: RetryCallState) -> float:
+    return max(0.0, get_settings().OSRM_RETRY_WAIT_SECONDS)
+
+
 @retry(
-    stop=stop_after_attempt(2),
-    wait=wait_fixed(1),
+    stop=_osrm_stop,
+    wait=_osrm_wait,
     retry=retry_if_exception_type((httpx.TimeoutException, httpx.ConnectError)),
     reraise=True,
 )

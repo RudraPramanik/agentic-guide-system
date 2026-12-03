@@ -42,6 +42,7 @@ async def enrich_places(
         Place.destination_id == destination_id,
         Place.summary.is_(None),
         Place.deleted_at.is_(None),
+        Place.category != "lodging",
     )
     if limit and limit > 0:  # LOCKED (v2): NEVER call .limit(0)
         stmt = stmt.limit(limit)

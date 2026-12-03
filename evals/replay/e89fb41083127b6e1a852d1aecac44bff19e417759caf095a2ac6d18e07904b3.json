@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Day 1: Scenic Viewpoints & Cultural Stops\", \"narrative\": \"The day unfolds with visits to Gagre Vanjyang, zero point Ilam, and Soyak, where travelers can immerse in nature, adventure, and local culture across Darjeeling's elevated landscapes.\"}]}",
+  "usage": {
+    "prompt_tokens": 1493,
+    "completion_tokens": 1793,
+    "total_tokens": 3286
+  },
+  "retry_count": 0
+}

@@ -265,14 +265,16 @@ Auth vocabulary: **None** | **Optional** | **Required** (+ ownership notes).
 | GET | `/api/v1/destinations/search?q=` | None | `q` min length 2; rate limit **20/min/IP**; `ApiResponse<DestinationOut[]>`. **Does not scrape Overpass** — a new place may return `place_count=0` |
 | GET | `/api/v1/destinations/resolve?q=` | None | Search-first resolve; `ApiResponse<DestinationResolveOut>`; `kind`: `destination` \| `hubs` \| `ambiguous`. Country/region → hub HITL (do not plan on centroid). Rate limit **20/min/IP**. Additive — search unchanged |
 | GET | `/api/v1/destinations/{id}/readiness` | None | `DestinationReadinessOut` — use `tier` / score / pcts (not a `search_available` field) |
+| GET | `/api/v1/destinations/{id}/media` | None | `ApiResponse<{ area_name: string \| null; items: PlaceMedia[] }>`. Area/city hero photo (Wikimedia by Wikidata id; optional Pexels stock). Unknown id → 404; empty `items` when unresolved, on provider failure/timeout/cooldown, or `MEDIA_ENRICH_ENABLED=false` (never 5xx). Any item with `source="pexels"` MUST be labelled as a stock photo, not the place. Not folded into `DestinationOut`. Resolves lazily on first read (up to `MEDIA_AREA_BUDGET_SECONDS`); later reads are cached. |
 | POST | `/api/v1/destinations/{id}/prepare` | None | Overpass seed kickoff; `ApiResponse<DestinationPrepareOut>`; HTTP **200** `status=ready` if already at planner floor; HTTP **202** `status=preparing` if scrape started/in-flight. Optional body `{ radius_km?: number }` (default 30, max 50). Rate limit **5/min/IP**. Country/region polygons are out of scope (point + radius only). Same-country POI filter applies (tagged cross-border POIs dropped) |
 
 ### `places`
 
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
-| GET | `/api/v1/places?destination_id=` | None | Bare `PaginatedResponse<PlaceOut>`; unknown destination → 404 |
+| GET | `/api/v1/places?destination_id=` | None | Bare `PaginatedResponse<PlaceOut>`; unknown destination → 404. Omits `category=lodging`. No media field on `PlaceOut`. |
 | GET | `/api/v1/places/{id}` | None | `ApiResponse<PlaceOut>` |
+| GET | `/api/v1/places/{id}/media` | None | Slice 9.5. `ApiResponse<PlaceMedia[]>`. Empty when unresolved or `MEDIA_ENRICH_ENABLED=false`. Not folded into `PlaceOut`. |
 
 ### `locations` (Slice 3.5 — dark when `LOCATION_V2_ENABLED=false`)
 
@@ -304,6 +306,9 @@ Auth vocabulary: **None** | **Optional** | **Required** (+ ownership notes).
 | DELETE | `/api/v1/trips/{id}/days/{day}/stops/{place_id}` | Required + owner | Trip-edit rate limit |
 | POST | `/api/v1/trips/{id}/days/{day}/stops` | Required + owner | Body `AddStopIn`; trip-edit rate limit |
 | POST | `/api/v1/trips/{id}/days/{day}/reoptimize` | Required + owner | Trip-edit rate limit |
+| GET | `/api/v1/trips/{id}/stays` | Optional + ownership | Slice 9.2. `ApiResponse<{ suggestions: LodgingSuggestion[]; fallback_used: boolean }>`. Empty when `LODGING_V1_ENABLED=false`. Suggestions are not stops; price/availability stay `unknown`; no booking URL. |
+| POST | `/api/v1/trips/{id}/stays/{place_id}/base` | Required + owner | Slice 9.3. Confirm one suggestion as trip base and reoptimize routed days. 404 when flag off or place not in current suggestions. Optional body `{ expected_version? }` + `If-Match` when canonical V2 is on. Trip-edit rate limit. |
+| GET | `/api/v1/trips/{id}/media` | Optional + ownership | Slice 9.5. `ApiResponse<{ place_id; items: PlaceMedia[] }[]>`. Routed stops only. Empty items when unresolved or `MEDIA_ENRICH_ENABLED=false`. |
 
 Wrap each module with TanStack Query hooks (`useQuery` / `useMutation` + invalidation on edit/claim).
 
@@ -658,6 +663,7 @@ MapLibre: use Point features for markers; LineString features for day routes. Mi
 | `rate_limit_exceeded` | 429 | Middleware or trip-edit limiter |
 | `validation_error` | 422 | Bad query/body |
 | `trip_edit_validation_failed` | 422 | Day edit failed validation; trip unchanged |
+| `lodging_suggestion_not_found` | 404 | Stay confirm: lodging flag off, or `place_id` not in the current suggestion set |
 | `version_header_mismatch` | 422 | `If-Match` and body `expected_version` both set and unequal; no mutation |
 | `invalid_if_match` | 422 | `If-Match` is not a quoted integer version |
 | `stop_already_on_trip` | 409 | Place is already a routed stop |
@@ -676,6 +682,9 @@ Also handle non-JSON failures (network, CORS, proxy buffering on SSE).
 |------|---------|
 | `generation_timeout` | Graph hit `PLANNER_GENERATION_TIMEOUT_SECONDS` |
 | `graph_recursion_limit` | Recursion bound exceeded |
+| `generation_capacity_reached` | The daily LLM spend cap is reached, so no new generation starts. Payload `{ code, retry_after_seconds, run_id? }`. `retry_after_seconds` is the whole seconds until the next UTC day (at least 1). Only a fresh generation is refused; a cache hit or an idempotent replay of an earlier key still succeeds. Additive: unknown codes already fall through to the generic error path. |
+
+`generation_capacity_reached` is a normal, expected outcome and not a fault. Show a "try again later" message and do not auto-retry before `retry_after_seconds`. The cap is off by default (`DAILY_SPEND_CAP_ENABLED`), so most environments never emit it.
 
 ### UX-visible rate limits (defaults from settings / context)
 

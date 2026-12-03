@@ -1,7 +1,7 @@
 # Production API runtime — hosted embeddings (no local MiniLM / torch).
 # Dev/test still use requirements.txt (includes sentence-transformers + pytest).
 
-pydantic-settings==2.3.0  # centralized env var parsing — step 0.2
+pydantic-settings==2.16.3  # centralized env var parsing — step 0.2; NoDecode (config.py) needs >=2.7
 structlog  # structured logging — step 0.4
 langfuse==2.60.10  # LLM observability tracing — step 0.5 (v2 API: trace/span/generation)
 litellm==1.89.1  # LLM provider abstraction — step 0.6 (chat + hosted embeddings)

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Day 1: Museums, Markets, and Mountain Views\",\n      \"narrative\": \"Spend the day discovering Darjeeling’s cultural treasures, from historic museums and the mountaineering institute to vibrant street food stalls and the bustling Mall Road, all set against the backdrop of the Himalayas.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1381,
+    "completion_tokens": 2199,
+    "total_tokens": 3580
+  },
+  "retry_count": 0
+}

@@ -119,6 +119,13 @@ async def test_generate_calls_trace_lifecycle_on_success() -> None:
     emit_mock.assert_called_once_with(tool_trace)
     end_mock.assert_called_once()
     assert end_mock.call_args.kwargs["outcome"] == "success"
+    end_meta = end_mock.call_args.kwargs["metadata"]
+    assert end_meta["destination_id"] == fake_final["destination_id"]
+    assert end_meta["session_id"] == "sess-1"
+    assert end_meta["terminal_status"] == "success"
+    assert end_meta["flags_in_effect"]["REASONING_LAYER_ENABLED"] is False
+    assert "routing_mode" in end_meta
+    assert "run_id" not in end_meta  # omit when absent — never fabricate
 
 
 @pytest.mark.asyncio

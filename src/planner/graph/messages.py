@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from src.config import get_settings
+from src.core.llm.hygiene import wrap_untrusted
 from src.planner.graph.state import TravelState
 from src.planner.tools.orchestration import choose_replan_tool
 from src.planner.tools.schemas import PHASE_TOOLS, AgentPhase
@@ -78,6 +80,40 @@ def _format_tool_trace(entries: list[Any]) -> str:
     return "\n".join(lines)
 
 
+def _place_rows(items: Any) -> list[dict[str, Any]]:
+    """Name, summary, and tags only. Coordinates and order stay out of the prompt."""
+    if not isinstance(items, list):
+        return []
+    rows: list[dict[str, Any]] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        tags = item.get("enriched_tags")
+        if tags is None:
+            tags = item.get("tags") or []
+        rows.append(
+            {
+                "name": str(item.get("name") or ""),
+                "summary": str(item.get("summary") or item.get("description") or ""),
+                "tags": list(tags) if isinstance(tags, list) else [],
+            }
+        )
+    # Retrieval rank can swap tied places between runs. The prompt is data, so
+    # the same names must hash to the same replay fixture.
+    rows.sort(key=lambda row: (row["name"], row["summary"], json.dumps(row["tags"], default=str)))
+    return rows
+
+
+def _retrieved_block(data: dict[str, Any]) -> str:
+    ranked = _place_rows(data.get("ranked_pois"))
+    candidates = _place_rows(data.get("candidate_pois"))
+    payload = {
+        "destination_name": str(data.get("destination_name") or ""),
+        "places": ranked or candidates,
+    }
+    return wrap_untrusted(json.dumps(payload, default=str))
+
+
 def build_agent_messages(state: TravelState | dict[str, Any]) -> list[dict]:
     """Build system (+ optional user) messages for the tool-loop agent."""
     data: dict[str, Any] = dict(state) if state is not None else {}
@@ -93,8 +129,8 @@ def build_agent_messages(state: TravelState | dict[str, Any]) -> list[dict]:
 
     destination_name = str(data.get("destination_name") or "").strip()
     destination_line = (
-        f"Destination is already chosen: {destination_name}. "
-        "Do not ask which destination, city, or region."
+        "Destination is already chosen. Do not ask which destination, city, or region. "
+        "The destination name is in the data block."
         if destination_name
         else "Destination is already chosen for this run. Do not ask which destination."
     )
@@ -134,6 +170,7 @@ def build_agent_messages(state: TravelState | dict[str, Any]) -> list[dict]:
             "over drop_weakest_stop."
         )
 
+    lines.append(_retrieved_block(data))
     messages: list[dict] = [{"role": "system", "content": "\n".join(lines)}]
     raw_input = data.get("raw_input")
     if raw_input:

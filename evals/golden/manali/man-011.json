@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "man-011",
+  "destination": "Manali",
+  "raw_input": "5 days Manali Solang and temples",
+  "case_type": "multi_day",
+  "labels": [
+    "manali",
+    "multi-day"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 5,
+    "max_tool_calls": 16
+  },
+  "must_include_places": [
+    "Hadimba"
+  ]
+}

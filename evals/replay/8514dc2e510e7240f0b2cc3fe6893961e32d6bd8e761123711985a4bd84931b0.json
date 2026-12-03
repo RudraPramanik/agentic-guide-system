@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Day 1: Darjeeling Scenic & Cultural Exploration\", \"narrative\": \"Spend the day discovering Darjeeling’s iconic viewpoints and heritage sites, winding through scenic routes and cultural landmarks that showcase the region’s natural beauty and mountaineering history.\"}]}",
+  "usage": {
+    "prompt_tokens": 1202,
+    "completion_tokens": 1371,
+    "total_tokens": 2573
+  },
+  "retry_count": 0
+}

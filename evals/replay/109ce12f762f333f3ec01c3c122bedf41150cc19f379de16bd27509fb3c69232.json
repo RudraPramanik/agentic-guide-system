@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Cultural & Scenic Explorations in Darjeeling\",\n      \"narrative\": \"Visit historic landmarks and museums that highlight the region’s heritage, mountaineering legacy, and panoramic hill station vistas.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Nature & Viewpoint Discoveries\",\n      \"narrative\": \"Explore serene lakes, elevated viewpoints, and a scenic waterfall, immersing in the natural beauty and offbeat trails of the area.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1467,
+    "completion_tokens": 1952,
+    "total_tokens": 3419
+  },
+  "retry_count": 0
+}

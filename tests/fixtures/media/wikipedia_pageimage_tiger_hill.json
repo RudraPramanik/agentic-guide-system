@@ -1,0 +1,23 @@
+{
+  "request": {
+    "action": "query",
+    "format": "json",
+    "prop": "pageimages",
+    "piprop": "name",
+    "titles": "Tiger Hill, Darjeeling"
+  },
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "query": {
+      "pages": {
+        "5321413": {
+          "pageid": 5321413,
+          "ns": 0,
+          "title": "Tiger Hill, Darjeeling",
+          "pageimage": "Tiger_Hill_Darjeeling_West_Bengal_India_(3).JPG"
+        }
+      }
+    }
+  }
+}

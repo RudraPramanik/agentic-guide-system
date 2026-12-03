@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Morning & Sightseeing\", \"narrative\": \"Experience sunrise views from Tiger Hill, explore the rock formations at Tenzing Rock, delve into mountaineering history at the Himalayan Mountaineering Institute, and stroll along the vibrant Mall Road.\"}, {\"day\": 2, \"title\": \"Darjeeling Views & Local Culture\", \"narrative\": \"Start with panoramic vistas from a historic hotel overlooking the city and tea gardens, visit Gombu Rock for cultural landmarks, and capture the moment at the We love Sikkim sign.\"}]}",
+  "usage": {
+    "prompt_tokens": 1678,
+    "completion_tokens": 2599,
+    "total_tokens": 4277
+  },
+  "retry_count": 0
+}

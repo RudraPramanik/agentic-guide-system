@@ -1,0 +1,54 @@
+{
+  "git_sha": "6fad596",
+  "timestamp": "20261202T203603Z",
+  "window": "hours=2.0",
+  "row_count": 12,
+  "excluded_legacy_rows": 0,
+  "partition_count": 1,
+  "partitions": [
+    {
+      "partition": {
+        "routing_mode": "hybrid",
+        "enabled_flags": [
+          "LOCATION_V2_ENABLED",
+          "MEDIA_ENRICH_ENABLED"
+        ],
+        "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b"
+      },
+      "metrics": {
+        "observation_count": 12,
+        "p50_latency_ms": "insufficient_samples",
+        "p95_latency_ms": "insufficient_samples",
+        "latency_sample_count": 12,
+        "llm_calls_per_trip": 8.416666666666666,
+        "tokens_per_trip": 12927.5,
+        "cost_per_trip": "unmeasured",
+        "geo_fallback_rate": 0.0,
+        "invalid_trip_rate": 0.0,
+        "percentile_min_observations": 20,
+        "osrm_fallback_rate": 0.0
+      }
+    }
+  ],
+  "metrics": {
+    "observation_count": 12,
+    "p50_latency_ms": "insufficient_samples",
+    "p95_latency_ms": "insufficient_samples",
+    "latency_sample_count": 12,
+    "llm_calls_per_trip": 8.416666666666666,
+    "tokens_per_trip": 12927.5,
+    "cost_per_trip": "unmeasured",
+    "geo_fallback_rate": 0.0,
+    "invalid_trip_rate": 0.0,
+    "percentile_min_observations": 20,
+    "osrm_fallback_rate": 0.0
+  },
+  "partition": {
+    "routing_mode": "hybrid",
+    "enabled_flags": [
+      "LOCATION_V2_ENABLED",
+      "MEDIA_ENRICH_ENABLED"
+    ],
+    "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b"
+  }
+}

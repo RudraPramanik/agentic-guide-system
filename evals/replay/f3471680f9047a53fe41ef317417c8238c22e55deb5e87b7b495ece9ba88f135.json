@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Hills & Heritage\",\n      \"narrative\": \"Start early with a sunrise visit to Tiger Hill, followed by cultural exploration at the Deshbandu Museum and Himalayan Mountaineering Institute. Discover local history at the Gandhi statue, relax with a walk through Nightingale Park, and end the day paying homage at the Tomb of Tenzing Norgay, soaking in the region’s natural beauty and mountaineering legacy.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Batasia Loop & War Memorial\",\n      \"narrative\": \"Visit the War Memorial at Batasia Loop, enjoying panoramic Himalayan views and reflecting on the region’s military history, before concluding your Darjeeling journey with scenic walks and local interactions.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1612,
+    "completion_tokens": 2152,
+    "total_tokens": 3764
+  },
+  "retry_count": 0
+}

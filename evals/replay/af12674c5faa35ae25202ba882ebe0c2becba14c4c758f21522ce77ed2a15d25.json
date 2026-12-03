@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Hills & Viewpoints\",\n      \"narrative\": \"A day of scenic hilltops and cultural landmarks, featuring viewpoints, bustling markets, and local street food experiences across Darjeeling's diverse landscapes.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"War Memorial & Batasia Loop\",\n      \"narrative\": \"A focused visit to a historic war memorial and panoramic loop, combining reflection with elevated views of the surrounding hills.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Skywalks & Kunchenjunga Waterfall\",\n      \"narrative\": \"An excursion to elevated viewpoints and a cascading waterfall, showcasing nature, adventure, and panoramic mountain scenery.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2002,
+    "completion_tokens": 2251,
+    "total_tokens": 4253
+  },
+  "retry_count": 0
+}

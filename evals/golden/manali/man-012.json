@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "man-012",
+  "destination": "Manali",
+  "raw_input": "Solang Valley landmark vs Manali city center",
+  "case_type": "landmark_vs_city",
+  "labels": [
+    "manali",
+    "landmark"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  }
+}

@@ -233,3 +233,48 @@ async def test_service_resolve_not_found(db_session, mocker) -> None:
 
     with pytest.raises(DestinationNotFoundError):
         await svc.resolve("ZzzNoPlace999")
+
+
+@pytest.mark.asyncio
+async def test_resolve_ambiguous_geocode_dedupes_same_osm(
+    db_session, mocker
+) -> None:
+    """Two Nominatim hits with the same osm_place_id collapse to one destination."""
+    hit_a = _geo(
+        name="Kolkata",
+        display_name="Kolkata, West Bengal, India",
+        osm_place_id="relation/kolkata-dup",
+        osm_class="place",
+        osm_type_tag="city",
+        addresstype="city",
+        lat=22.57,
+        lng=88.36,
+        bbox_south=22.4,
+        bbox_north=22.7,
+        bbox_west=88.2,
+        bbox_east=88.5,
+    )
+    hit_b = _geo(
+        name="Calcutta",
+        display_name="Calcutta, West Bengal, India",
+        osm_place_id="relation/kolkata-dup",
+        osm_class="place",
+        osm_type_tag="city",
+        addresstype="city",
+        lat=22.58,
+        lng=88.37,
+        bbox_south=22.4,
+        bbox_north=22.7,
+        bbox_west=88.2,
+        bbox_east=88.5,
+    )
+    mocker.patch(
+        "src.destinations.service.geocode_search",
+        new=AsyncMock(return_value=[hit_a, hit_b]),
+    )
+    svc = DestinationService(db_session)
+    out = await svc.resolve("Kolkata")
+    assert out.kind == "destination"
+    assert out.destination is not None
+    assert out.candidates is None or out.candidates == []
+    assert out.destination.name in ("Kolkata", "Calcutta")

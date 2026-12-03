@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "build_route",
+      "arguments_json": "{\"destination\": \"Darjeeling\", \"places\": \"[\\\"Tiger Hill\\\", \\\"Himalayan Mountaineering Institute\\\", \\\"Mall Road\\\", \\\"Deshbandu Museum\\\", \\\"Gandhi statue\\\", \\\"Kanchenjunga view from the skywalk\\\", \\\"Khecheopalri Lake Viewpoint\\\", \\\"Sculpture Shed\\\"]\", \"days\": \"2\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1202,
+    "completion_tokens": 698,
+    "total_tokens": 1900
+  },
+  "retry_count": 0
+}

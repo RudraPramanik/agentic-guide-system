@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "goa-001",
+  "destination": "Goa",
+  "raw_input": "5 days beaches and markets Calangute base",
+  "case_type": "multi_day",
+  "labels": [
+    "goa",
+    "multi-day"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 5,
+    "max_tool_calls": 16,
+    "readiness_score_min": 0.2
+  },
+  "must_include_places": [
+    "Calangute"
+  ]
+}

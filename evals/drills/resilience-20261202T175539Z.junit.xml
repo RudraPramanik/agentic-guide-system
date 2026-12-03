@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="18" time="187.674" timestamp="2026-12-02T23:56:03.121575+06:00" hostname="DESKTOP-F5IEK3R"><testcase classname="tests.resilience.test_disconnect" name="test_disconnect_cancels_the_run_saves_no_trip_and_writes_one_aborted_row" time="12.828" /><testcase classname="tests.resilience.test_disconnect" name="test_cancel_stops_provider_spend_after_the_call_in_flight" time="5.370" /><testcase classname="tests.resilience.test_disconnect" name="test_reconnect_with_the_same_key_after_a_disconnect_creates_no_trip" time="5.625" /><testcase classname="tests.resilience.test_disconnect" name="test_reconnect_after_a_completed_generation_returns_the_existing_trip" time="7.172" /><testcase classname="tests.resilience.test_flags" name="test_a_fresh_backend_starts_empty_and_is_the_one_the_planner_writes_to" time="5.937" /><testcase classname="tests.resilience.test_flags" name="test_flag_on_then_off_returns_the_flag_off_baseline_plan[TRAVEL_ENGINE_V2_ENABLED]" time="8.099" /><testcase classname="tests.resilience.test_flags" name="test_flag_on_then_off_returns_the_flag_off_baseline_plan[VALIDATOR_V2_ENFORCE]" time="9.213" /><testcase classname="tests.resilience.test_flags" name="test_flag_on_then_off_returns_the_flag_off_baseline_plan[READINESS_V2_ENABLED]" time="8.416" /><testcase classname="tests.resilience.test_flags" name="test_flag_on_then_off_returns_the_flag_off_baseline_plan[CANONICAL_TRIP_V2_ENABLED]" time="9.957" /><testcase classname="tests.resilience.test_flags" name="test_the_cache_key_does_not_include_the_v2_flags" time="0.054" /><testcase classname="tests.resilience.test_flags" name="test_known_gap_a_flag_on_cache_entry_is_served_to_a_flag_off_request" time="7.040" /><testcase classname="tests.resilience.test_llm_fallback" name="test_primary_outage_is_answered_by_the_fallback_and_the_run_is_degraded" time="5.289" /><testcase classname="tests.resilience.test_outages" name="test_qdrant_outage_falls_back_to_the_geo_search" time="9.506" /><testcase classname="tests.resilience.test_outages" name="test_osrm_outage_uses_the_routing_fallback" time="32.538" /><testcase classname="tests.resilience.test_outages" name="test_llm_outage_ends_terminal_with_named_soft_fallbacks" time="35.551"><failure message="AssertionError: assert 'preferences_defaults' in {'llm_fallback'}">client = &lt;httpx.AsyncClient object at 0x0000013F146C0350&gt;
+db_session = &lt;sqlalchemy.ext.asyncio.session.AsyncSession object at 0x0000013F1470F6B0&gt;
+drill = &lt;function drill.&lt;locals&gt;.apply at 0x0000013F143D6FC0&gt;
+closed_url = 'http://127.0.0.1:49303'
+
+    @pytest.mark.asyncio
+    async def test_llm_outage_ends_terminal_with_named_soft_fallbacks(
+        client, db_session, drill, closed_url
+    ) -&gt; None:
+        dest = await seed_destination(db_session)
+        drill(
+            LLM_API_KEY="drill-key",  # present, so the call is really attempted and refused
+            LLM_API_BASE=closed_url,
+            LLM_MAX_RETRIES=1,
+        )
+    
+        result = await run_generate(client, dest, key="drill-llm")
+    
+        _run, evaluation = await _terminal_with_evidence(result, db_session)
+    
+        assert result.terminal[0] in ("itinerary_done", "error")
+        fallbacks = set(soft_fallbacks(evaluation))
+&gt;       assert "preferences_defaults" in fallbacks
+E       AssertionError: assert 'preferences_defaults' in {'llm_fallback'}
+
+tests\resilience\test_outages.py:125: AssertionError</failure></testcase><testcase classname="tests.resilience.test_outages" name="test_nominatim_outage_serves_known_destinations_and_fails_unknown_ones_cleanly" time="7.079" /><testcase classname="tests.resilience.test_outages" name="test_nominatim_outage_does_not_block_a_generation_for_a_known_destination" time="7.030" /><testcase classname="tests.resilience.test_outages" name="test_nominatim_outage_rejects_an_unconfirmable_anchor_with_a_typed_422" time="7.369" /></testsuite></testsuites>

@@ -87,6 +87,7 @@ async def test_chat_with_tools_exhausted_retries_raises_wandr_llm_error() -> Non
             LLM_MODEL="test-model",
             LLM_API_KEY="k",
             LLM_API_BASE="",
+            LLM_FALLBACK_MODELS=[],
             LLM_TIMEOUT_SECONDS=1,
             LLM_MAX_RETRIES=2,
         )
@@ -112,6 +113,7 @@ async def test_chat_with_tools_empty_api_key_raises_without_litellm() -> None:
             LLM_MODEL="test-model",
             LLM_API_KEY="   ",
             LLM_API_BASE="",
+            LLM_FALLBACK_MODELS=[],
             LLM_TIMEOUT_SECONDS=1,
             LLM_MAX_RETRIES=2,
         )

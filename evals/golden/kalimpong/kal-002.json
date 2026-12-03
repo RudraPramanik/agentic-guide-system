@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "kal-002",
+  "destination": "Kalimpong",
+  "raw_input": "1 day Kalimpong viewpoints only",
+  "case_type": "sparse_data",
+  "labels": [
+    "kalimpong",
+    "sparse"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 1,
+    "max_tool_calls": 10,
+    "readiness_score_min": 0.1
+  }
+}

@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 
 from geoalchemy2.shape import to_shape
-from pydantic import BaseModel, ConfigDict, Field, model_serializer
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer
 from sqlalchemy.orm import attributes
 
 from src.config import get_settings
@@ -129,4 +129,58 @@ class ReorderStopsIn(BaseModel):
 
 class AddStopIn(BaseModel):
     place_id: uuid.UUID
+    expected_version: int | None = None
+
+
+class LodgingSuggestionOut(BaseModel):
+    place_id: uuid.UUID
+    name: str
+    lat: float
+    lng: float
+    category: str = "lodging"
+    distance_to_base_km: float
+    price_status: str = "unknown"
+    availability_status: str = "unknown"
+
+
+class TripStaysOut(BaseModel):
+    suggestions: list[LodgingSuggestionOut] = Field(default_factory=list)
+    fallback_used: bool = False
+
+
+class PlaceMediaOut(BaseModel):
+    url: str
+    source: str
+    attribution: str
+    fetched_at: datetime
+
+    @field_validator("url")
+    @classmethod
+    def _https_without_credentials(cls, value: str) -> str:
+        # Scheme and credentials only. The host allowlist is applied on read, before this.
+        from src.geo.media.url_policy import scheme_userinfo_rejection
+
+        reason = scheme_userinfo_rejection(value)
+        if reason is not None:
+            raise ValueError(f"media url rejected: {reason}")
+        return value
+
+
+class TripPlaceMediaOut(BaseModel):
+    place_id: uuid.UUID
+    items: list[PlaceMediaOut] = Field(default_factory=list)
+
+
+class DestinationMediaOut(BaseModel):
+    """`GET /destinations/{id}/media`: at most one credited photo of the destination's area.
+
+    `area_name` names what the photo shows (the English label of the city or area), and is null
+    when there is no photo. An item whose `source` is `pexels` is a stock photo.
+    """
+
+    area_name: str | None = None
+    items: list[PlaceMediaOut] = Field(default_factory=list)
+
+
+class ConfirmStayBaseIn(BaseModel):
     expected_version: int | None = None

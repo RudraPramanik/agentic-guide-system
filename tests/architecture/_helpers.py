@@ -287,7 +287,14 @@ def scan_g16_lodging_media_imports() -> set[str]:
             continue
         for name in import_module_names(tree):
             lower = name.lower()
-            if "lodging" in lower or name.startswith("src.geo.media") or ".geo.media" in name:
+            if (
+                "lodging" in lower
+                or name.startswith("src.geo.media")
+                or ".geo.media" in name
+                # The destination area photo: its resolver and its read service.
+                or name == "src.geo.area"
+                or name.startswith("src.destinations.media_service")
+            ):
                 hits.add(rel(path))
                 break
     return hits

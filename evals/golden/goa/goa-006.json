@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "goa-006",
+  "destination": "Goa",
+  "raw_input": "2 days Goa partial when LLM down",
+  "case_type": "llm_unavailable",
+  "labels": [
+    "goa",
+    "llm"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 8
+  }
+}

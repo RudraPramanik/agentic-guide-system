@@ -1,8 +1,9 @@
 ﻿"""Evaluation domain SQLAlchemy models."""
 
 import uuid
+from decimal import Decimal
 
-from sqlalchemy import Boolean, Float, ForeignKey, Index, Integer, String, Text
+from sqlalchemy import Boolean, Float, ForeignKey, Index, Integer, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PgUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -48,6 +49,10 @@ class TripEvaluation(Base, UUIDMixin, TimestampMixin):
     token_usage: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
     llm_model: Mapped[str] = mapped_column(String(255), nullable=False, default="")
     llm_retry_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    # NULL marks a row written before run context existed (no default on purpose).
+    run_context: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # NULL means cost unknown (prices unset or usage missing). Never stored as 0.
+    llm_cost_estimate: Mapped[Decimal | None] = mapped_column(Numeric, nullable=True)
 
     # ── Agent loop signals ──
     tool_loop_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -71,6 +76,7 @@ class TripEvaluation(Base, UUIDMixin, TimestampMixin):
     __table_args__ = (
         Index("ix_trip_eval_dest_created", "destination_id", "created_at"),
         Index("ix_trip_eval_abort", "abort_triggered"),
+        Index("ix_trip_eval_created", "created_at"),
     )
 
     def __repr__(self) -> str:

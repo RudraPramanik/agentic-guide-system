@@ -233,14 +233,30 @@ class DestinationService:
         city_hits = [g for g in geo_hits if is_city_scale(g) or not is_oversized(g)]
         if len(city_hits) >= 2:
             destinations: list[Destination] = []
+            seen_osm: set[str] = set()
+            seen_ids: set[uuid.UUID] = set()
             for g in city_hits[:_AMBIGUOUS_LIMIT]:
-                destinations.append(await self._upsert_geocoded(g))
-            return DestinationResolveOut(
-                kind="ambiguous",
-                candidates=[_out(d) for d in destinations],
-                query=query,
-                message="Multiple places matched — pick one",
-            )
+                if g.osm_place_id in seen_osm:
+                    continue
+                seen_osm.add(g.osm_place_id)
+                dest = await self._upsert_geocoded(g)
+                if dest.id in seen_ids:
+                    continue
+                seen_ids.add(dest.id)
+                destinations.append(dest)
+            if len(destinations) >= 2:
+                return DestinationResolveOut(
+                    kind="ambiguous",
+                    candidates=[_out(d) for d in destinations],
+                    query=query,
+                    message="Multiple places matched — pick one",
+                )
+            if len(destinations) == 1:
+                return DestinationResolveOut(
+                    kind="destination",
+                    destination=_out(destinations[0]),
+                    query=query,
+                )
 
         if len(city_hits) == 1 or (primary is not None and not is_oversized(primary)):
             chosen = city_hits[0] if city_hits else primary

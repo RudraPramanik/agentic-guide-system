@@ -190,3 +190,43 @@ The checked-in suite MUST cover at least one case whose hand-computed recall is 
 
 - **WHEN** an existing Darjeeling case is scored by `score_case` before and after the retrieval suite runs
 - **THEN** the pass or fail verdict and the reasons for that case stay the same
+
+### Requirement: Slice 8 entry meets §11.2 S2 case minima
+Before any Slice 8 rollout stage may be marked passed for production enablement, the golden dataset MUST contain at least 24 non-quarantined cases and at least 3 distinct destinations. Cases MUST use schema version `2` and a `case_type` from the existing closed set. Agents MAY draft case files; a human MUST approve each new case before it counts toward the minimum. Quarantined cases MUST NOT count toward the 24.
+
+#### Scenario: Below 24 non-quarantined cases fails the entry check
+- **WHEN** a suite inventory runs and non-quarantined cases number 19
+- **THEN** the inventory reports the S2 minimum unmet and does not count the suite as Slice 8 entry complete
+
+#### Scenario: Human approval required for new cases
+- **WHEN** an agent proposes a new Manali case file
+- **THEN** it does not count toward the minimum until a human has approved the case and its assertions
+
+### Requirement: Composition coverage is tracked against §11.2
+The golden inventory MUST report counts per `case_type` against the blueprint composition minima (landmark vs city, ambiguous names, map pin + radius, neighborhood/address, sparse data, multi-day, duplicate-prone, routing failure, LLM unavailable, over-travel-budget, unknown opening hours, guide suggestion). A type below its minimum MUST be listed as a gap. Filling a gap with a quarantined case MUST NOT close the gap for gate purposes.
+
+#### Scenario: Missing sparse_data is a listed gap
+- **WHEN** the inventory finds zero non-quarantined `sparse_data` cases
+- **THEN** the report lists `sparse_data` as below minimum
+
+### Requirement: Slice 8 close-out re-records the active Darjeeling fixtures
+Slice 8 close-out MUST NOT be claimed while `scripts/run_evals.py --destination darjeeling --replay` exits non-zero with `replay_miss` for the active model. The operator MUST run `--destination darjeeling --record` once against that model, then `--replay` twice. Both replay runs MUST exit zero, MUST report the same per-case verdicts and reasons, and MUST NOT call the provider. The other destination suites MUST be run in fixtures-only mode in the same close-out and compared with the existing baseline.
+
+#### Scenario: Replay miss blocks close-out
+- **WHEN** Darjeeling `--replay` prints `replay_miss` and exits non-zero
+- **THEN** Slice 8 close-out is not claimed and the drill log's legacy-path replay entry is not refreshed as a new pass
+
+#### Scenario: Two replays after record agree
+- **WHEN** Darjeeling is recorded once for the active model and then replayed twice
+- **THEN** both replays exit zero with identical per-case verdicts and reasons and the provider is not called
+
+### Requirement: A re-record must not hide a pass-rate drop
+The re-record MUST be compared with the existing Darjeeling baseline. A drop in non-quarantined pass rate MUST block the close-out task. The operator MUST NOT pass `--update-baseline` to absorb that drop. Baseline files change only under an explicit, separate decision recorded outside this close-out.
+
+#### Scenario: Pass-rate drop blocks the task
+- **WHEN** the recorded run's non-quarantined pass rate is lower than the stored baseline
+- **THEN** close-out stops and the baseline files stay unchanged
+
+#### Scenario: Update-baseline is not the fix
+- **WHEN** an operator would need `--update-baseline` to make the new run match
+- **THEN** that flag is not used for this close-out and the task stays open

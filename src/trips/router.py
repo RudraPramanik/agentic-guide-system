@@ -16,7 +16,14 @@ from src.core.security.jwt import TokenPayload
 from src.core.security.permissions import optional_auth, require_auth
 from src.trips.dependencies import rate_limit_trip_edit
 from src.trips.exceptions import TripEditValidationError
-from src.trips.schemas import AddStopIn, ReorderStopsIn, TripOut
+from src.trips.schemas import (
+    AddStopIn,
+    ConfirmStayBaseIn,
+    ReorderStopsIn,
+    TripOut,
+    TripPlaceMediaOut,
+    TripStaysOut,
+)
 from src.trips.service import TripService
 
 router = APIRouter(prefix="/api/v1/trips", tags=["trips"])
@@ -212,3 +219,59 @@ async def reoptimize_day(
     )
     _set_etag(response, trip)
     return ApiResponse(data=TripOut.from_trip(trip))
+
+
+@router.get("/{trip_id}/stays")
+async def get_trip_stays(
+    trip_id: uuid.UUID,
+    request: Request,
+    payload: TokenPayload | None = Depends(optional_auth),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[TripStaysOut]:
+    """Suggested lodging near the trip base. Empty when LODGING_V1_ENABLED is false."""
+    session_id = request.cookies.get(COOKIE_SESSION)
+    user_id = payload.user_id if payload else None
+    data = await TripService(db).list_stays(
+        trip_id, user_id=user_id, session_id=session_id
+    )
+    return ApiResponse(data=data)
+
+
+@router.post("/{trip_id}/stays/{place_id}/base")
+async def confirm_stay_as_base(
+    trip_id: uuid.UUID,
+    place_id: uuid.UUID,
+    response: Response,
+    body: ConfirmStayBaseIn = ConfirmStayBaseIn(),
+    payload: TokenPayload = Depends(rate_limit_trip_edit),
+    db: AsyncSession = Depends(get_db),
+    if_match: str | None = Header(default=None, alias="If-Match"),
+) -> ApiResponse[TripOut]:
+    """Confirm one lodging suggestion as the trip base and reoptimize routed days."""
+    expected = _expected_version(if_match, body.expected_version)
+    trip = await TripService(db).set_base_from_stay(
+        trip_id,
+        place_id,
+        payload.user_id,
+        expected_version=expected,
+    )
+    _set_etag(response, trip)
+    return ApiResponse(data=TripOut.from_trip(trip))
+
+
+@router.get("/{trip_id}/media")
+async def get_trip_media(
+    trip_id: uuid.UUID,
+    request: Request,
+    payload: TokenPayload | None = Depends(optional_auth),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[list[TripPlaceMediaOut]]:
+    """Credited media for routed stops. Empty items when MEDIA_ENRICH_ENABLED is false."""
+    from src.places.media_service import PlaceMediaService
+
+    session_id = request.cookies.get(COOKIE_SESSION)
+    user_id = payload.user_id if payload else None
+    data = await PlaceMediaService(db).list_for_trip(
+        trip_id, user_id=user_id, session_id=session_id
+    )
+    return ApiResponse(data=data)

@@ -10,6 +10,7 @@ from langchain_core.runnables import RunnableConfig
 
 from src.core.exceptions import WandrLLMError
 from src.core.llm.client import chat_completion, merge_token_usage
+from src.core.soft_fallbacks import WARNING_PREFERENCES_DEFAULTS
 from src.places.constants import PLACE_TAG_VOCAB
 
 _DEFAULT_DAYS = 3
@@ -169,11 +170,32 @@ def _prefs_payload(update: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _with_warning(state: dict[str, Any] | None, code: str) -> list[str]:
+    """TravelState lists are last-write-wins: read, append, return the full list."""
+    warnings = list((state or {}).get("warnings") or [])
+    if code not in warnings:
+        warnings.append(code)
+    return warnings
+
+
+def preference_messages(raw_input: str) -> list[dict[str, str]]:
+    """The traveler's own request. Not delimited: it is the instruction, not retrieved data."""
+    return [
+        {"role": "system", "content": _PARSE_SYSTEM},
+        {"role": "user", "content": str(raw_input)},
+    ]
+
+
 async def parse_preferences(
     state: dict[str, Any],
-    config: RunnableConfig | None = None,
+    config: RunnableConfig,
 ) -> dict[str, Any]:
-    """Parse raw_input into prefs via chat_completion; defaults on failure."""
+    """Parse raw_input into prefs via chat_completion; defaults on failure.
+
+    ``config`` is annotated as plain ``RunnableConfig`` (not Optional) so LangGraph
+    injects it. An Optional annotation is not recognised, the node then gets no config,
+    and ``preferences_done`` is never emitted.
+    """
     raw_input = (state or {}).get("raw_input") or ""
     llm_retry_count = int((state or {}).get("llm_retry_count") or 0)
     token_usage = dict((state or {}).get("token_usage") or {})
@@ -185,10 +207,7 @@ async def parse_preferences(
 
     try:
         result = await chat_completion(
-            messages=[
-                {"role": "system", "content": _PARSE_SYSTEM},
-                {"role": "user", "content": str(raw_input)},
-            ],
+            messages=preference_messages(str(raw_input)),
             response_format={"type": "json_object"},
         )
         token_usage = merge_token_usage(token_usage, result.usage)
@@ -197,6 +216,7 @@ async def parse_preferences(
         parsed = _parse_json_content(content)
         if parsed is None:
             update = _defaults(llm_retry_count)
+            update["warnings"] = _with_warning(state, WARNING_PREFERENCES_DEFAULTS)
         else:
             interests = _ground_interests(
                 str(raw_input),
@@ -224,6 +244,7 @@ async def parse_preferences(
             }
     except WandrLLMError:
         update = _defaults(llm_retry_count)
+        update["warnings"] = _with_warning(state, WARNING_PREFERENCES_DEFAULTS)
         interests = _ground_interests(str(raw_input), [])
         update["interests"] = interests
         keys = {item.lower() for item in interests}

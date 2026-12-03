@@ -8,7 +8,7 @@ import uuid
 from typing import Any
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,8 +29,15 @@ from src.core.observability.tracing import (
 )
 from src.destinations.exceptions import DestinationNotReadyError
 from src.destinations.service import DestinationService
+from src.evaluation.cost_cap import (
+    CAP_REFUSAL_CODE,
+    CapCheck,
+    CostCapService,
+    cap_configuration,
+)
 from src.planner.cache import (
     _replay_cached,
+    flag_fingerprint_from_settings,
     maybe_get_cached_state,
     maybe_set_cached_state,
 )
@@ -62,6 +69,15 @@ def _with_run_id(data: dict[str, Any], run_id: UUID | None) -> dict[str, Any]:
     return {**data, "run_id": str(run_id)}
 
 
+async def _spend_refusal(db: AsyncSession, settings: Any) -> CapCheck | None:
+    """The refusal decision when the cap is active and reached, else None."""
+    config = cap_configuration(settings)
+    if not config.active:
+        return None
+    check = await CostCapService(db).check(config)
+    return None if check.allowed else check
+
+
 def _coerce_status(status: RunStatus | str) -> RunStatus:
     if isinstance(status, RunStatus):
         return status
@@ -87,6 +103,14 @@ async def generate_plan(
     request: Request,
     payload: TokenPayload | None = Depends(optional_auth),
     db: AsyncSession = Depends(get_db),
+    idempotency_key: str | None = Header(
+        default=None,
+        alias="Idempotency-Key",
+        description=(
+            "Optional 1–128 character key. Used only when RUN_TRACKING_ENABLED "
+            "is true; ignored when the flag is off."
+        ),
+    ),
 ) -> StreamingResponse:
     """
     Stream planner progress as SSE. Buffers terminal events, saves trip on
@@ -112,6 +136,7 @@ async def generate_plan(
         if body.discovery_anchor is not None or body.radius_km is not None:
             loc_suffix = location_key_suffix(body)
     reasoning_suffix = "reasoning-v1" if settings.REASONING_LAYER_ENABLED else ""
+    flag_fingerprint = flag_fingerprint_from_settings(settings)
 
     async def event_gen():
         queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()
@@ -126,7 +151,7 @@ async def generate_plan(
         try:
             if settings.RUN_TRACKING_ENABLED:
                 idem_key, input_hash = resolve_idempotency_key(
-                    request.headers.get("idempotency-key"),
+                    idempotency_key,
                     body,
                     base_lat,
                     base_lng,
@@ -155,6 +180,7 @@ async def generate_plan(
                 base_lng,
                 location_suffix=loc_suffix,
                 reasoning_suffix=reasoning_suffix,
+                flag_fingerprint=flag_fingerprint,
             )
             from_cache = cached_state is not None
 
@@ -184,6 +210,27 @@ async def generate_plan(
 
                 task = asyncio.create_task(_run_cached())
             else:
+                # Admission control: only a fresh generation spends tokens. A cache hit
+                # and an idempotent replay returned above and are never refused here.
+                refusal = await _spend_refusal(db, settings)
+                if refusal is not None:
+                    if run_id_value is not None:
+                        await PlannerRunService(db).finish_open(
+                            run_id_value,
+                            RunStatus.FAILED,
+                            CAP_REFUSAL_CODE,
+                        )
+                    yield sse_frame(
+                        "error",
+                        _with_run_id(
+                            {
+                                "code": CAP_REFUSAL_CODE,
+                                "retry_after_seconds": refusal.retry_after_seconds,
+                            },
+                            run_id_value,
+                        ),
+                    )
+                    return
                 task = asyncio.create_task(
                     PlannerService().generate(
                         destination_id=body.destination_id,
@@ -196,6 +243,7 @@ async def generate_plan(
                         discovery_anchor=discovery_anchor,
                         search_area=search_area,
                         days=body.days,
+                        run_id=run_id_value,
                     )
                 )
 
@@ -258,6 +306,7 @@ async def generate_plan(
                                 state,
                                 location_suffix=loc_suffix,
                                 reasoning_suffix=reasoning_suffix,
+                                flag_fingerprint=flag_fingerprint,
                             )
                     if trip is None and run_id_value is not None:
                         await PlannerRunService(db).finish_open(

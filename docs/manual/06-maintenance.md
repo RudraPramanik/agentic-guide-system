@@ -68,5 +68,6 @@ Prefer **links and tables** over prose.
 | 2026-07-31 | P5.11 | Cadence — P5.1–5.11 (tools + graph loop + narrative/eval + compile); 5.12–5.14 not yet context-✅ |
 | 2026-08-06 | P6.5 | P5+P6 catch-up — PlannerService/SSE/trips HTTP/cache backends + p6 smoke; Next → P7.1 |
 | 2026-08-27 | P7 + V6.1 | P7 + post-P7/v7 catch-up — trip day edits, Langfuse generate wrap, golden harness, hybrid search; evaluation HTTP still stub |
+| 2026-11-20 | post-P7 / v8.3 | Catch-up — system/manual/lld for flag-gated location, runs, engine V2, canonical, reasoning (ADR-013 off), stays/media; Slice 8 still open; flags default false |
 
 Next natural refresh: when the next full phase completes, or after ~4–5 validated steps since this marker.

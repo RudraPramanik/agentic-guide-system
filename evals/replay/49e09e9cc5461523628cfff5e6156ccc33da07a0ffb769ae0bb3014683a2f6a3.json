@@ -4,14 +4,14 @@
   "content": null,
   "tool_calls": [
     {
-      "name": "build_route",
-      "arguments_json": "{\"days\":\"3\",\"interests\":\"[\\\"adventure\\\", \\\"viewpoints\\\"]\",\"candidate_pois\":\"20\",\"ranked_pois\":\"20\",\"validation_errors\":\"[]\",\"any_day_has_dropped_stops\":\"False\"}"
+      "name": "build_schedule",
+      "arguments_json": "{}"
     }
   ],
   "usage": {
     "prompt_tokens": 519,
-    "completion_tokens": 434,
-    "total_tokens": 953
+    "completion_tokens": 273,
+    "total_tokens": 792
   },
   "retry_count": 0
 }

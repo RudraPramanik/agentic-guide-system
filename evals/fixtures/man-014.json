@@ -1,0 +1,39 @@
+{
+  "days": 2,
+  "validation_result": {
+    "ok": true
+  },
+  "tool_loop_count": 4,
+  "candidate_pois": [
+    {
+      "name": "Old Manali"
+    },
+    {
+      "name": "Hadimba"
+    }
+  ],
+  "used_geo_fallback": false,
+  "readiness_score": 0.5,
+  "itinerary": {
+    "days": [
+      {
+        "day": 1,
+        "stops": [
+          {
+            "place_id": "p1",
+            "name": "Old Manali"
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "stops": [
+          {
+            "place_id": "p2",
+            "name": "Hadimba"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "man-004",
+  "destination": "Manali",
+  "raw_input": "Manali vs Mall Road confusion prefer Manali base",
+  "case_type": "ambiguous_name",
+  "labels": [
+    "manali",
+    "ambiguous"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 3,
+    "max_tool_calls": 12
+  }
+}

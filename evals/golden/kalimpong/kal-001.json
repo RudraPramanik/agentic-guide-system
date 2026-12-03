@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "kal-001",
+  "destination": "Kalimpong",
+  "raw_input": "2 days Kalimpong small town limited attractions",
+  "case_type": "sparse_data",
+  "labels": [
+    "kalimpong",
+    "sparse"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12,
+    "readiness_score_min": 0.1
+  }
+}

@@ -104,6 +104,33 @@ def test_unlisted_metric_does_not_fail() -> None:
     assert _tolerance_failures({"duplicate_stop_count": 9, "coherence_km": 40}, {}) == []
 
 
+def test_coherence_without_tolerance_does_not_flip_exit(tmp_path: Path) -> None:
+    """Report-only coherence: no derived band → exit code unchanged."""
+    baseline = tmp_path / "darjeeling.json"
+    cases = [
+        {
+            "id": "seed-pass",
+            "passed": True,
+            "quarantined": False,
+            "reasons": [],
+        }
+    ]
+    baseline.write_text(json.dumps(_report(cases)), encoding="utf-8")
+    code_null, _ = _finish(
+        _report(cases, metrics={"geographic_coherence_km": None}),
+        baseline,
+        tolerances={},
+    )
+    code_changed, lines = _finish(
+        _report(cases, metrics={"geographic_coherence_km": 99.0}),
+        baseline,
+        tolerances={},
+    )
+    assert code_null == 0
+    assert code_changed == 0
+    assert not any("TOLERANCE geographic_coherence_km" in line for line in lines)
+
+
 def test_measured_band_prints_tolerance() -> None:
     lines = _tolerance_failures(
         {"duplicate_stop_count": 2},

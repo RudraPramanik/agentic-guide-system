@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "man-009",
+  "destination": "Manali",
+  "raw_input": "base at Old Manali lane explore walkable stops",
+  "case_type": "neighborhood_or_address",
+  "labels": [
+    "manali",
+    "neighborhood"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Old Manali"
+  ]
+}

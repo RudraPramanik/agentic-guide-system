@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "man-016",
+  "destination": "Manali",
+  "raw_input": "3 days Manali classic circuit",
+  "case_type": "multi_day",
+  "labels": [
+    "manali",
+    "multi-day"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 3,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Hadimba"
+  ]
+}

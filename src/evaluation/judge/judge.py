@@ -8,6 +8,7 @@ from typing import Any
 
 from src.config import get_settings
 from src.core.llm.client import chat_completion
+from src.core.llm.hygiene import wrap_untrusted
 from src.evaluation.judge.dimensions import PROMPT_TEXT, PROMPT_VERSION, RUBRIC_VERSION
 from src.evaluation.judge.schema import parse_judgment
 
@@ -15,21 +16,22 @@ DEFAULT_SAMPLE_SIZE = 1
 
 
 def _messages(case: dict[str, Any], itinerary: dict[str, Any]) -> list[dict[str, str]]:
+    """Case text and the itinerary are data. Rubric instructions stay in the system prompt."""
+    payload = wrap_untrusted(
+        json.dumps(
+            {
+                "prompt_version": PROMPT_VERSION,
+                "rubric_version": RUBRIC_VERSION,
+                "case_id": case.get("id"),
+                "raw_input": case.get("raw_input"),
+                "itinerary": itinerary,
+            },
+            default=str,
+        )
+    )
     return [
         {"role": "system", "content": PROMPT_TEXT},
-        {
-            "role": "user",
-            "content": json.dumps(
-                {
-                    "prompt_version": PROMPT_VERSION,
-                    "rubric_version": RUBRIC_VERSION,
-                    "case_id": case.get("id"),
-                    "raw_input": case.get("raw_input"),
-                    "itinerary": itinerary,
-                },
-                default=str,
-            ),
-        },
+        {"role": "user", "content": payload},
     ]
 
 

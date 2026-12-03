@@ -42,6 +42,7 @@ async def index_places(
         Place.destination_id == destination_id,
         Place.summary.is_not(None),
         Place.deleted_at.is_(None),
+        Place.category != "lodging",
     )
     if limit and limit > 0:  # LOCKED (v2): NEVER call .limit(0)
         stmt = stmt.limit(limit)

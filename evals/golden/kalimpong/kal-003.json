@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "kal-003",
+  "destination": "Kalimpong",
+  "raw_input": "3 days Kalimpong slow pace accept thin catalog",
+  "case_type": "sparse_data",
+  "labels": [
+    "kalimpong",
+    "sparse"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 3,
+    "max_tool_calls": 12,
+    "readiness_score_min": 0.1
+  }
+}

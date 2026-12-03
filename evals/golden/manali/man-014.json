@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "man-014",
+  "destination": "Manali",
+  "raw_input": "pin on Old Manali clamp radius explore nearby",
+  "case_type": "map_pin_radius",
+  "labels": [
+    "manali",
+    "map-pin"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Old Manali"
+  ]
+}

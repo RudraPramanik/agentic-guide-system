@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "build_schedule",
+      "arguments_json": "{\"days\":\"3\",\"interests\":\"[\\\"leisure\\\"]\",\"ranked_pois\":\"[{\\\"id\\\": \\\"poi1\\\", \\\"name\\\": \\\"Darjeeling Himalayan Railway\\\", \\\"rank\\\": 1}, {\\\"id\\\": \\\"poi2\\\", \\\"name\\\": \\\"Tiger Hill\\\", \\\"rank\\\": 2}, {\\\"id\\\": \\\"poi3\\\", \\\"name\\\": \\\"Padmaja Naidu Himalayan Zoo\\\", \\\"rank\\\": 3}, {\\\"id\\\": \\\"poi4\\\", \\\"name\\\": \\\"Peace Pagoda\\\", \\\"rank\\\": 4}, {\\\"id\\\": \\\"poi5\\\", \\\"name\\\": \\\"Batasia Loop\\\", \\\"rank\\\": 5}]\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 516,
+    "completion_tokens": 419,
+    "total_tokens": 935
+  },
+  "retry_count": 0
+}

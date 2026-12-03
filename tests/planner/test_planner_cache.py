@@ -2,19 +2,28 @@
 
 from __future__ import annotations
 
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
 from src.core.cache.backends import InMemoryCacheBackend, _reset_cache_backend_for_tests
 from src.planner.cache import (
+    ITINERARY_AFFECTING_FLAGS,
     _replay_cached,
+    build_flag_fingerprint,
     build_planner_cache_key,
     maybe_get_cached_state,
     maybe_set_cached_state,
     normalize_raw_input,
 )
 from src.planner.schemas import PlanRequest
+
+# Task 1.2: pre-fingerprint all-off key for a fixed PlanRequest fixture.
+_SNAPSHOT_DEST = UUID("458854b1-4d2a-4d02-8901-e26ed59c0c8b")
+_SNAPSHOT_RAW = "3 days tea gardens"
+_LEGACY_ALLOFF_KEY = (
+    "wandr:planner:v1:1e043e8577f0806ccd8bc6e6b08259155dd256266bf4aa6ed5eaec42df243735"
+)
 
 
 @pytest.fixture(autouse=True)
@@ -56,6 +65,70 @@ def test_reasoning_suffix_differs_from_flag_off() -> None:
     off = build_planner_cache_key(body, 1.0, 2.0)
     on = build_planner_cache_key(body, 1.0, 2.0, reasoning_suffix="reasoning-v1")
     assert off != on
+
+
+def test_all_off_fingerprint_matches_legacy_snapshot() -> None:
+    body = PlanRequest(destination_id=_SNAPSHOT_DEST, raw_input=_SNAPSHOT_RAW)
+    assert build_planner_cache_key(body, 27.041, 88.263) == _LEGACY_ALLOFF_KEY
+    assert (
+        build_planner_cache_key(body, 27.041, 88.263, flag_fingerprint="")
+        == _LEGACY_ALLOFF_KEY
+    )
+
+
+def test_fingerprint_empty_when_all_affecting_false() -> None:
+    assert build_flag_fingerprint({name: False for name in ITINERARY_AFFECTING_FLAGS}) == ""
+
+
+def test_each_affecting_flag_changes_key() -> None:
+    body = PlanRequest(destination_id=_SNAPSHOT_DEST, raw_input=_SNAPSHOT_RAW)
+    off = build_planner_cache_key(body, 27.041, 88.263)
+    singles: list[str] = []
+    for name in ITINERARY_AFFECTING_FLAGS:
+        flags = {n: False for n in ITINERARY_AFFECTING_FLAGS}
+        flags[name] = True
+        fp = build_flag_fingerprint(flags)
+        key = build_planner_cache_key(body, 27.041, 88.263, flag_fingerprint=fp)
+        assert key != off
+        assert key not in singles
+        singles.append(key)
+    combined = build_flag_fingerprint({n: True for n in ITINERARY_AFFECTING_FLAGS})
+    combo_key = build_planner_cache_key(body, 27.041, 88.263, flag_fingerprint=combined)
+    assert combo_key != off
+    assert combo_key not in singles
+
+
+def test_location_and_reasoning_unchanged_when_fingerprint_empty() -> None:
+    body = PlanRequest(destination_id=_SNAPSHOT_DEST, raw_input=_SNAPSHOT_RAW)
+    loc = build_planner_cache_key(body, 27.041, 88.263, location_suffix="loc-v1")
+    reason = build_planner_cache_key(
+        body, 27.041, 88.263, reasoning_suffix="reasoning-v1"
+    )
+    assert loc == build_planner_cache_key(
+        body, 27.041, 88.263, location_suffix="loc-v1", flag_fingerprint=""
+    )
+    assert reason == build_planner_cache_key(
+        body, 27.041, 88.263, reasoning_suffix="reasoning-v1", flag_fingerprint=""
+    )
+
+
+@pytest.mark.asyncio
+async def test_travel_engine_on_entry_misses_flag_off_get() -> None:
+    body = PlanRequest(destination_id=uuid4(), raw_input="3 day trek")
+    state = {
+        "destination_id": str(body.destination_id),
+        "schedule": [{"day": 1, "stops": [{"place_id": str(uuid4()), "order": 0}]}],
+        "itinerary": {"title": "On"},
+        "plan_complete": True,
+        "abort_triggered": False,
+    }
+    on_fp = build_flag_fingerprint({"TRAVEL_ENGINE_V2_ENABLED": True})
+    await maybe_set_cached_state(
+        body, 27.0, 88.0, state, flag_fingerprint=on_fp
+    )
+    assert await maybe_get_cached_state(body, 27.0, 88.0, flag_fingerprint=on_fp) is not None
+    assert await maybe_get_cached_state(body, 27.0, 88.0) is None
+    assert await maybe_get_cached_state(body, 27.0, 88.0, flag_fingerprint="") is None
 
 
 @pytest.mark.asyncio

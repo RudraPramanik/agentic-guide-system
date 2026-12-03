@@ -1,4 +1,4 @@
-﻿"""Wandr — LiteLLM gateway. The only module that imports litellm."""
+"""Wandr — LiteLLM gateway. The only module that imports litellm."""
 
 from __future__ import annotations
 
@@ -8,11 +8,13 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
+import httpx
 import litellm
 from tenacity import (
     RetryCallState,
@@ -21,11 +23,13 @@ from tenacity import (
     wait_exponential,
 )
 
-from src.config import get_settings
+from src.config import FallbackModel, Settings, get_settings
 from src.core.exceptions import WandrLLMError
 from src.core.observability.logging import get_logger
 
 log = get_logger()
+
+_T = TypeVar("_T")
 
 # Retries observed for the in-flight gateway call (before_sleep bumps).
 _retry_bumps: contextvars.ContextVar[int] = contextvars.ContextVar(
@@ -85,6 +89,44 @@ def replay_misses() -> list[str]:
     """Fixture ids that raised replay_miss in the active use_llm_replay block."""
     found = _replay_misses.get()
     return list(found or [])
+
+
+@dataclass(frozen=True)
+class LLMCall:
+    """One gateway call that returned an answer, with the model that answered it."""
+
+    model: str
+    usage: LLMUsage
+    fallback: bool
+
+
+# Answered calls of the generation in progress. None outside a generation scope, so
+# calls made by scripts and tests are not recorded anywhere.
+_call_ledger: contextvars.ContextVar[list[LLMCall] | None] = contextvars.ContextVar(
+    "llm_call_ledger", default=None
+)
+
+
+@contextmanager
+def llm_call_ledger() -> Iterator[list[LLMCall]]:
+    """Collect the answered calls made while this block runs (one generation)."""
+    calls: list[LLMCall] = []
+    token = _call_ledger.set(calls)
+    try:
+        yield calls
+    finally:
+        _call_ledger.reset(token)
+
+
+def current_llm_calls() -> list[LLMCall]:
+    """Answered calls of the active generation scope, or an empty list."""
+    return list(_call_ledger.get() or [])
+
+
+def _record_answer(model: str, usage: LLMUsage, *, fallback: bool) -> None:
+    calls = _call_ledger.get()
+    if calls is not None:
+        calls.append(LLMCall(model=model, usage=usage, fallback=fallback))
 
 
 # Tool traces put elapsed ms into the next prompt. That is a timestamp, not identity.
@@ -172,11 +214,17 @@ class LLMUsage:
 
 @dataclass
 class ChatCompletionResult:
-    """chat_completion return — content plus captured usage/retries."""
+    """chat_completion return — content plus captured usage/retries.
+
+    ``model`` is the model that answered; ``fallback_used`` is True when that is a
+    fallback entry, not the primary ``LLM_MODEL``.
+    """
 
     content: str
     usage: LLMUsage = field(default_factory=LLMUsage)
     retry_count: int = 0
+    model: str | None = None
+    fallback_used: bool = False
 
 
 def _embedding_api_key(settings) -> str:
@@ -216,6 +264,249 @@ def _require_embedding_api_key(settings) -> str:
             ),
         )
     return key
+
+
+# Provider-side failures. A different model or endpoint can answer these. Timeout is a
+# subclass of APIConnectionError; it is listed for intent. Bad requests and content
+# policy rejections are not here: another model would reject the same request.
+_FAILOVER_ERRORS: tuple[type[BaseException], ...] = (
+    litellm.Timeout,
+    litellm.RateLimitError,
+    litellm.APIConnectionError,
+    litellm.ServiceUnavailableError,
+    litellm.InternalServerError,
+    litellm.AuthenticationError,
+    litellm.PermissionDeniedError,
+)
+# Some providers report a provider-side failure as a generic APIError with only the HTTP
+# status set (Token Harbor's 403 for a disabled or spent free route is one). Classify those
+# by status. 400, 404 and 422 are request problems: another model would repeat them.
+_FAILOVER_STATUS: frozenset[int] = frozenset({401, 403, 408, 429, 500, 502, 503, 504})
+
+
+@dataclass(frozen=True)
+class _Attempt:
+    """One model to try, with the endpoint and key that model needs."""
+
+    model: str
+    api_key: str
+    api_base: str | None
+    primary: bool
+
+
+def _enabled_fallbacks(settings: Settings) -> list[tuple[FallbackModel, str]]:
+    """Fallback entries whose key setting is non-empty, in configured order."""
+    found: list[tuple[FallbackModel, str]] = []
+    for entry in settings.LLM_FALLBACK_MODELS:
+        key = (getattr(settings, entry.api_key_setting, "") or "").strip()
+        if key:
+            found.append((entry, key))
+    return found
+
+
+def _attempts(settings: Settings, *, model: str | None, tools: bool) -> list[_Attempt]:
+    """Primary first, then enabled fallbacks. Each carries its own key and base.
+
+    The primary endpoint (``LLM_API_BASE``) is sent to the primary model only.
+    """
+    primary_model = model or settings.LLM_MODEL
+    attempts: list[_Attempt] = []
+    primary_key = (settings.LLM_API_KEY or "").strip()
+    if primary_key:
+        attempts.append(
+            _Attempt(
+                model=primary_model,
+                api_key=primary_key,
+                api_base=settings.LLM_API_BASE or None,
+                primary=True,
+            )
+        )
+    for entry, key in _enabled_fallbacks(settings):
+        if entry.model == primary_model:
+            continue
+        if tools and not entry.supports_tools:
+            continue
+        attempts.append(
+            _Attempt(
+                model=entry.model,
+                api_key=key,
+                api_base=entry.api_base,
+                primary=False,
+            )
+        )
+    if not attempts:
+        # No primary key and no usable fallback: raise the documented key error.
+        _require_llm_api_key(settings)
+    return attempts
+
+
+def _is_failover(exc: WandrLLMError) -> bool:
+    """WandrLLMError wraps the provider exception it came from. Check that cause."""
+    cause = exc.__cause__
+    if isinstance(cause, _FAILOVER_ERRORS):
+        return True
+    status = getattr(cause, "status_code", None)
+    return isinstance(status, int) and status in _FAILOVER_STATUS
+
+
+async def _answer_with_failover(
+    attempts: list[_Attempt],
+    call: Callable[[_Attempt], Awaitable[_T]],
+) -> tuple[_Attempt, _T]:
+    """Try each attempt in order. Move on only after a provider-side failure."""
+    last: WandrLLMError | None = None
+    for index, attempt in enumerate(attempts):
+        try:
+            return attempt, await call(attempt)
+        except WandrLLMError as exc:
+            if not _is_failover(exc):
+                raise
+            last = exc
+            is_last = index == len(attempts) - 1
+            log.warning(
+                "llm_failover",
+                failed_model=attempt.model,
+                error_type=type(exc.__cause__).__name__,
+                next_model=None if is_last else attempts[index + 1].model,
+            )
+    if last is None:
+        raise WandrLLMError(code="llm_unavailable", message="no LLM attempt was made")
+    raise last
+
+
+def _replay_chain(settings: Settings, *, model: str | None, tools: bool) -> list[str]:
+    """Model ids a replay may answer from: primary first, then the configured entries."""
+    chain = [model or settings.LLM_MODEL]
+    for entry in settings.LLM_FALLBACK_MODELS:
+        if tools and not entry.supports_tools:
+            continue
+        if entry.model not in chain:
+            chain.append(entry.model)
+    return chain
+
+
+def _load_replay_answer(
+    operation: str, models: list[str], payload: dict
+) -> tuple[dict, str]:
+    """First recorded answer along the chain. Never calls a provider.
+
+    A recording made while a fallback answered is stored under that fallback's id, so
+    replay looks along the same chain. Nothing found raises ``replay_miss`` for the
+    primary id, as a single-model replay always did.
+    """
+    for model_id in models:
+        path = _replay_dir() / f"{_fixture_id(operation, model_id, payload)}.json"
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8")), model_id
+    return _load_fixture(_fixture_id(operation, models[0], payload)), models[0]
+
+
+def log_fallback_configuration(settings: Settings, logger: Any) -> None:
+    """Startup: name each fallback entry and whether it can be called. No key values."""
+    for entry in settings.LLM_FALLBACK_MODELS:
+        enabled = bool((getattr(settings, entry.api_key_setting, "") or "").strip())
+        if enabled:
+            logger.info(
+                "llm_fallback_enabled",
+                model=entry.model,
+                key_setting=entry.api_key_setting,
+                supports_tools=entry.supports_tools,
+            )
+        else:
+            logger.warning(
+                "llm_fallback_disabled",
+                model=entry.model,
+                key_setting=entry.api_key_setting,
+                reason="key_empty",
+            )
+
+
+_FREE_ROUTE_SUFFIX = ":free"
+_MODEL_LIST_TIMEOUT_SECONDS = 10.0
+
+ModelIdFetcher = Callable[[str, str], Awaitable[set[str]]]
+
+
+def _provider_model_id(route: str) -> str:
+    """``openai/deepseek-v4.1-flash:free`` -> ``deepseek-v4.1-flash:free``."""
+    return route.partition("/")[2]
+
+
+async def _fetch_model_ids(api_base: str, api_key: str) -> set[str]:
+    """``GET {api_base}/models`` with a Bearer key. Returns the listed model ids.
+
+    Raises ``httpx.HTTPError`` on transport or status failure and ``ValueError`` on an
+    unexpected body. The key is only sent in the Authorization header, never logged.
+    """
+    url = api_base.rstrip("/") + "/models"
+    async with httpx.AsyncClient(timeout=_MODEL_LIST_TIMEOUT_SECONDS) as client:
+        response = await client.get(url, headers={"Authorization": f"Bearer {api_key}"})
+    response.raise_for_status()
+    body = response.json()
+    items = body.get("data") if isinstance(body, dict) else None
+    if not isinstance(items, list):
+        raise ValueError("model list body has no data array")
+    return {
+        item["id"]
+        for item in items
+        if isinstance(item, dict) and isinstance(item.get("id"), str)
+    }
+
+
+async def check_free_route_ids(
+    settings: Settings,
+    logger: Any,
+    *,
+    fetch_model_ids: ModelIdFetcher = _fetch_model_ids,
+) -> None:
+    """Startup: disable each enabled ``:free`` entry whose id the provider does not list.
+
+    Free-route ids rotate, so an id can disappear between deploys. A listed id stays in the
+    chain. An absent id, a missing ``api_base``, or a failed lookup disables the entry for
+    this process and logs its name, never a key value. Entries without the ``:free``
+    suffix and entries with an empty key are not called here. The kept list replaces
+    ``settings.LLM_FALLBACK_MODELS``, so no later call can reach a disabled entry.
+    """
+    kept: list[FallbackModel] = []
+    for entry in settings.LLM_FALLBACK_MODELS:
+        key = (getattr(settings, entry.api_key_setting, "") or "").strip()
+        if not entry.model.endswith(_FREE_ROUTE_SUFFIX) or not key:
+            kept.append(entry)
+            continue
+        if not entry.api_base:
+            logger.warning(
+                "llm_free_route_disabled",
+                model=entry.model,
+                key_setting=entry.api_key_setting,
+                reason="no_api_base",
+            )
+            continue
+        try:
+            listed = await fetch_model_ids(entry.api_base, key)
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.warning(
+                "llm_free_route_disabled",
+                model=entry.model,
+                key_setting=entry.api_key_setting,
+                reason="lookup_failed",
+                error_type=type(exc).__name__,
+            )
+            continue
+        if _provider_model_id(entry.model) in listed:
+            logger.info(
+                "llm_free_route_listed",
+                model=entry.model,
+                key_setting=entry.api_key_setting,
+            )
+            kept.append(entry)
+        else:
+            logger.warning(
+                "llm_free_route_disabled",
+                model=entry.model,
+                key_setting=entry.api_key_setting,
+                reason="id_absent",
+            )
+    settings.LLM_FALLBACK_MODELS = kept
 
 
 def _llm_stop(retry_state: RetryCallState) -> bool:
@@ -290,13 +581,18 @@ def _usage_from_response(response: object) -> LLMUsage:
 
 
 def merge_token_usage(existing: dict | None, usage: LLMUsage) -> dict[str, int]:
-    """Sum usage into a TravelState-style token_usage dict."""
+    """Sum usage into a TravelState-style token_usage dict.
+
+    ``call_count`` counts merged gateway calls. It lets cost accounting tell a
+    generation that made no calls from one whose provider reported no usage.
+    """
     base = existing if isinstance(existing, dict) else {}
     return {
         "prompt_tokens": int(base.get("prompt_tokens") or 0) + usage.prompt_tokens,
         "completion_tokens": int(base.get("completion_tokens") or 0)
         + usage.completion_tokens,
         "total_tokens": int(base.get("total_tokens") or 0) + usage.total_tokens,
+        "call_count": int(base.get("call_count") or 0) + 1,
     }
 
 
@@ -329,31 +625,34 @@ class LLMToolResponse:
     content: str | None
     usage: LLMUsage = field(default_factory=LLMUsage)
     retry_count: int = 0
+    model: str | None = None
+    fallback_used: bool = False
 
 
 @_llm_retry
 async def _chat_completion_inner(
     messages: list[dict],
-    model: str | None = None,
+    *,
+    model: str,
+    api_key: str,
+    api_base: str | None,
     response_format: dict | None = None,
 ) -> tuple[str, LLMUsage, str]:
     settings = get_settings()
-    api_key = _require_llm_api_key(settings)
-    resolved_model = model or settings.LLM_MODEL
     try:
         response = await litellm.acompletion(
-            model=resolved_model,
+            model=model,
             messages=messages,
             response_format=response_format,
             api_key=api_key,
-            api_base=settings.LLM_API_BASE or None,
+            api_base=api_base,
             timeout=settings.LLM_TIMEOUT_SECONDS,
         )
         content = response.choices[0].message.content
         return (
             (content if content is not None else ""),
             _usage_from_response(response),
-            resolved_model,
+            model,
         )
     except litellm.RateLimitError as e:
         retry_after = getattr(e, "retry_after", None) or 5
@@ -378,44 +677,68 @@ async def chat_completion(
     _retry_bumps.set(0)
     started = time.perf_counter()
     settings = get_settings()
-    resolved_model = model or settings.LLM_MODEL
+    primary = model or settings.LLM_MODEL
     payload = {"messages": messages, "response_format": response_format}
     mode = _effective_replay_mode()
     if mode == "replay":
-        document = _load_fixture(_fixture_id("chat_completion", resolved_model, payload))
+        chain = _replay_chain(settings, model=model, tools=False)
+        document, answered = _load_replay_answer("chat_completion", chain, payload)
+        usage = _usage_from_fixture(document)
+        fallback = answered != primary
+        _record_answer(answered, usage, fallback=fallback)
         return ChatCompletionResult(
             content=str(document.get("content") or ""),
-            usage=_usage_from_fixture(document),
+            usage=usage,
             retry_count=int(document.get("retry_count") or 0),
+            model=answered,
+            fallback_used=fallback,
         )
+    attempts = _attempts(settings, model=model, tools=False)
+    answered_model = attempts[0].model
     try:
-        content, usage, resolved_model = await _chat_completion_inner(
-            messages, model=model, response_format=response_format
+        attempt, (content, usage, _) = await _answer_with_failover(
+            attempts,
+            lambda a: _chat_completion_inner(
+                messages,
+                model=a.model,
+                api_key=a.api_key,
+                api_base=a.api_base,
+                response_format=response_format,
+            ),
         )
+        answered_model = attempt.model
+        fallback = not attempt.primary
         retries = _retry_bumps.get()
         if mode == "record":
             _write_fixture(
-                _fixture_id("chat_completion", resolved_model, payload),
+                _fixture_id("chat_completion", answered_model, payload),
                 {
                     "operation": "chat_completion",
-                    "model": resolved_model,
+                    "model": answered_model,
                     "content": content,
                     "usage": _usage_document(usage),
                     "retry_count": retries,
                 },
             )
+        _record_answer(answered_model, usage, fallback=fallback)
         _emit_generation_span(
             name="chat_completion",
-            model=resolved_model,
+            model=answered_model,
             usage=usage,
             latency_ms=(time.perf_counter() - started) * 1000,
             retry_count=retries,
         )
-        return ChatCompletionResult(content=content, usage=usage, retry_count=retries)
+        return ChatCompletionResult(
+            content=content,
+            usage=usage,
+            retry_count=retries,
+            model=answered_model,
+            fallback_used=fallback,
+        )
     except Exception:
         _emit_generation_span(
             name="chat_completion",
-            model=resolved_model,
+            model=answered_model,
             usage=LLMUsage(),
             latency_ms=(time.perf_counter() - started) * 1000,
             retry_count=_retry_bumps.get(),
@@ -427,18 +750,20 @@ async def chat_completion(
 async def _chat_with_tools_inner(
     messages: list[dict],
     tools: list[dict],
+    *,
+    model: str,
+    api_key: str,
+    api_base: str | None,
     tool_choice: str = "auto",
-    model: str | None = None,
 ) -> tuple[LLMToolResponse, str]:
     settings = get_settings()
-    api_key = _require_llm_api_key(settings)
-    resolved_model = model or settings.LLM_MODEL
+    resolved_model = model
     try:
         response = await litellm.acompletion(
             model=resolved_model,
             messages=messages,
             api_key=api_key,
-            api_base=settings.LLM_API_BASE or None,
+            api_base=api_base,
             timeout=settings.LLM_TIMEOUT_SECONDS,
             tools=tools,
             tool_choice=tool_choice,
@@ -488,7 +813,7 @@ async def chat_with_tools(
     _retry_bumps.set(0)
     started = time.perf_counter()
     settings = get_settings()
-    resolved_model = model or settings.LLM_MODEL
+    primary = model or settings.LLM_MODEL
     payload = {
         "messages": messages,
         "tool_choice": tool_choice,
@@ -496,7 +821,8 @@ async def chat_with_tools(
     }
     mode = _effective_replay_mode()
     if mode == "replay":
-        document = _load_fixture(_fixture_id("chat_with_tools", resolved_model, payload))
+        chain = _replay_chain(settings, model=model, tools=True)
+        document, answered = _load_replay_answer("chat_with_tools", chain, payload)
         raw_calls = document.get("tool_calls") or []
         tool_calls = [
             {
@@ -506,33 +832,54 @@ async def chat_with_tools(
             for call in raw_calls
         ]
         content = document.get("content")
+        usage = _usage_from_fixture(document)
+        fallback = answered != primary
+        _record_answer(answered, usage, fallback=fallback)
         return LLMToolResponse(
             tool_calls=tool_calls,
             content=None if content is None else str(content),
-            usage=_usage_from_fixture(document),
+            usage=usage,
             retry_count=int(document.get("retry_count") or 0),
+            model=answered,
+            fallback_used=fallback,
         )
+    # Only tool-capable fallbacks: an entry that cannot take tools would drop the call.
+    attempts = _attempts(settings, model=model, tools=True)
+    answered_model = attempts[0].model
     try:
-        result, resolved_model = await _chat_with_tools_inner(
-            messages, tools, tool_choice=tool_choice, model=model
+        attempt, (result, _) = await _answer_with_failover(
+            attempts,
+            lambda a: _chat_with_tools_inner(
+                messages,
+                tools,
+                model=a.model,
+                api_key=a.api_key,
+                api_base=a.api_base,
+                tool_choice=tool_choice,
+            ),
         )
+        answered_model = attempt.model
+        fallback = not attempt.primary
         retries = _retry_bumps.get()
         result.retry_count = retries
+        result.model = answered_model
+        result.fallback_used = fallback
         if mode == "record":
             _write_fixture(
-                _fixture_id("chat_with_tools", resolved_model, payload),
+                _fixture_id("chat_with_tools", answered_model, payload),
                 {
                     "operation": "chat_with_tools",
-                    "model": resolved_model,
+                    "model": answered_model,
                     "content": result.content,
                     "tool_calls": list(result.tool_calls),
                     "usage": _usage_document(result.usage),
                     "retry_count": retries,
                 },
             )
+        _record_answer(answered_model, result.usage, fallback=fallback)
         _emit_generation_span(
             name="chat_with_tools",
-            model=resolved_model,
+            model=answered_model,
             usage=result.usage,
             latency_ms=(time.perf_counter() - started) * 1000,
             retry_count=retries,
@@ -541,7 +888,7 @@ async def chat_with_tools(
     except Exception:
         _emit_generation_span(
             name="chat_with_tools",
-            model=resolved_model,
+            model=answered_model,
             usage=LLMUsage(),
             latency_ms=(time.perf_counter() - started) * 1000,
             retry_count=_retry_bumps.get(),

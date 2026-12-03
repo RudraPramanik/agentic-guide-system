@@ -1,0 +1,89 @@
+{
+  "drill_id": "resilience-20261202T175309Z",
+  "date": "2026-12-02",
+  "git_sha": "6fad596717610e231a041758dc3abedae8c0283c",
+  "operator": "niloy",
+  "environment_class": "disposable",
+  "form": "live",
+  "database": "wandr_drill",
+  "suite": "tests/resilience",
+  "assertions": [
+    {
+      "name": "tests.resilience.test_disconnect::test_disconnect_cancels_the_run_saves_no_trip_and_writes_one_aborted_row",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_disconnect::test_cancel_stops_provider_spend_after_the_call_in_flight",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_disconnect::test_reconnect_with_the_same_key_after_a_disconnect_creates_no_trip",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_disconnect::test_reconnect_after_a_completed_generation_returns_the_existing_trip",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_flags::test_a_fresh_backend_starts_empty_and_is_the_one_the_planner_writes_to",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_flags::test_flag_on_then_off_returns_the_flag_off_baseline_plan[TRAVEL_ENGINE_V2_ENABLED]",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_flags::test_flag_on_then_off_returns_the_flag_off_baseline_plan[VALIDATOR_V2_ENFORCE]",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_flags::test_flag_on_then_off_returns_the_flag_off_baseline_plan[READINESS_V2_ENABLED]",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_flags::test_flag_on_then_off_returns_the_flag_off_baseline_plan[CANONICAL_TRIP_V2_ENABLED]",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_flags::test_the_cache_key_does_not_include_the_v2_flags",
+      "outcome": "passed"
+    },
+    {
+      "name": "tests.resilience.test_flags::test_known_gap_a_flag_on_cache_entry_is_served_to_a_flag_off_request",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_llm_fallback::test_primary_outage_is_answered_by_the_fallback_and_the_run_is_degraded",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_outages::test_qdrant_outage_falls_back_to_the_geo_search",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_outages::test_osrm_outage_uses_the_routing_fallback",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_outages::test_llm_outage_ends_terminal_with_named_soft_fallbacks",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_outages::test_nominatim_outage_serves_known_destinations_and_fails_unknown_ones_cleanly",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_outages::test_nominatim_outage_does_not_block_a_generation_for_a_known_destination",
+      "outcome": "failed"
+    },
+    {
+      "name": "tests.resilience.test_outages::test_nominatim_outage_rejects_an_unconfirmable_anchor_with_a_typed_422",
+      "outcome": "failed"
+    }
+  ],
+  "exit_code": 1,
+  "outcome": "fail",
+  "env_file_sha256_before": "fe51ff5014fbcfc2d8556d3b08f2d2b12d8507d2de5c2b7c4111680729085ca4",
+  "env_file_sha256_after": "fe51ff5014fbcfc2d8556d3b08f2d2b12d8507d2de5c2b7c4111680729085ca4",
+  "env_file_unchanged": true
+}

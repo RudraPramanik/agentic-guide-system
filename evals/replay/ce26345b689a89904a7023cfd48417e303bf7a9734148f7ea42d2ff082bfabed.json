@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Day of Sights and Heritage\", \"narrative\": \"The day includes visits to Tiger Hill, Deshbandu Museum, Himalayan Mountaineering Institute, Gandhi statue, Nightingale Park, and the Tomb of Tenzing Norgay, showcasing Darjeeling's mountain vistas, cultural institutions, and historical landmarks.\"}]}",
+  "usage": {
+    "prompt_tokens": 1366,
+    "completion_tokens": 2614,
+    "total_tokens": 3980
+  },
+  "retry_count": 0
+}

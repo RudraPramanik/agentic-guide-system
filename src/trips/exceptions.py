@@ -56,6 +56,17 @@ class TripStopConflictError(WandrError):
         )
 
 
+class LodgingSuggestionNotFoundError(WandrError):
+    """404 — place is not in the current stay suggestion set, or lodging is off."""
+
+    def __init__(self, message: str = "Lodging suggestion not found") -> None:
+        super().__init__(
+            code="lodging_suggestion_not_found",
+            message=message,
+            status_code=404,
+        )
+
+
 class TripVersionConflictError(WandrError):
     """409 — If-Match or expected_version does not match trips.version."""
 

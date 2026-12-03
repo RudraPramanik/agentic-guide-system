@@ -5,13 +5,13 @@
   "tool_calls": [
     {
       "name": "search_places",
-      "arguments_json": "{\"query\":\"photography sunrise Tiger Hill Darjeeling\",\"top_k\":10}"
+      "arguments_json": "{\"query\":\"Darjeeling photography viewpoint Tiger Hill\",\"top_k\":10}"
     }
   ],
   "usage": {
-    "prompt_tokens": 680,
-    "completion_tokens": 243,
-    "total_tokens": 923
+    "prompt_tokens": 681,
+    "completion_tokens": 195,
+    "total_tokens": 876
   },
   "retry_count": 0
 }

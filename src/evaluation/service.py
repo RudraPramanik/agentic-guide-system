@@ -8,7 +8,13 @@ from uuid import UUID
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.config import get_settings
+from src.core.llm.cost import prices_from_settings
 from src.evaluation.repository import EvaluationRepository
+from src.evaluation.run_context import (
+    build_run_context,
+    generation_cost,
+    resolved_model,
+)
 
 
 def _as_uuid(value: Any) -> UUID | None:
@@ -80,6 +86,9 @@ class EvaluationService:
         elif not isinstance(route, dict):
             route = {"days": route}
 
+        price = prices_from_settings(settings)
+        token_usage = state.get("token_usage") or {}
+
         data = {
             "trip_id": _as_uuid(state.get("trip_id")),
             "destination_id": destination_id,
@@ -93,8 +102,17 @@ class EvaluationService:
             "base_lat": float(state.get("base_lat") or 0.0),
             "base_lng": float(state.get("base_lng") or 0.0),
             "generation_time_ms": int(state.get("generation_time_ms") or 0),
-            "token_usage": state.get("token_usage") or {},
-            "llm_model": str(state.get("llm_model") or settings.LLM_MODEL),
+            "token_usage": token_usage,
+            "llm_model": resolved_model(settings, state),
+            # Unknown cost is NULL, never 0. Price basis lives in run_context, so a
+            # later price change cannot rewrite what this row was computed from.
+            "llm_cost_estimate": generation_cost(settings, state, price)[0],
+            "run_context": build_run_context(
+                settings,
+                state,
+                state.get("terminal_status"),
+                price,
+            ),
             "llm_retry_count": int(state.get("llm_retry_count") or 0),
             "tool_loop_count": int(state.get("tool_loop_count") or 0),
             "tool_trace": list(state.get("tool_trace") or []),

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling: Hilltops, Museums, and Mall Road\",\n      \"narrative\": \"The day unfolds with visits to scenic hillside viewpoints and cultural museums, before ending with a stroll along a historic promenade offering panoramic mountain views.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1392,
+    "completion_tokens": 1711,
+    "total_tokens": 3103
+  },
+  "retry_count": 0
+}

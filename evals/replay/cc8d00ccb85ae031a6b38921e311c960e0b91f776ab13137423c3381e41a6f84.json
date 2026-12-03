@@ -4,14 +4,14 @@
   "content": null,
   "tool_calls": [
     {
-      "name": "rank_places",
-      "arguments_json": "{}"
+      "name": "search_places",
+      "arguments_json": "{\"query\":\"tea gardens Darjeeling nature\",\"top_k\":20}"
     }
   ],
   "usage": {
-    "prompt_tokens": 702,
-    "completion_tokens": 255,
-    "total_tokens": 957
+    "prompt_tokens": 703,
+    "completion_tokens": 338,
+    "total_tokens": 1041
   },
   "retry_count": 0
 }

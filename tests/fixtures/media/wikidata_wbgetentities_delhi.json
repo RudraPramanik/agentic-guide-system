@@ -1,0 +1,36 @@
+{
+  "request": {
+    "action": "wbgetentities",
+    "ids": "Q9357528",
+    "props": "claims|labels|sitelinks",
+    "languages": "en",
+    "sitefilter": "enwiki",
+    "format": "json"
+  },
+  "status": 200,
+  "response": {
+    "entities": {
+      "Q9357528": {
+        "type": "item",
+        "id": "Q9357528",
+        "labels": {
+          "en": {
+            "language": "en",
+            "value": "National Capital Territory of Delhi"
+          }
+        },
+        "claims": {},
+        "sitelinks": {
+          "enwiki": {
+            "site": "enwiki",
+            "title": "National Capital Territory of Delhi",
+            "badges": [
+              "Q70894304"
+            ]
+          }
+        }
+      }
+    },
+    "success": 1
+  }
+}

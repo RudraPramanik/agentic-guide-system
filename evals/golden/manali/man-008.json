@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "man-008",
+  "destination": "Manali",
+  "raw_input": "2 days Manali suggested viewpoint stays suggested",
+  "case_type": "guide_suggestion",
+  "labels": [
+    "manali",
+    "guide"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Hadimba"
+  ]
+}

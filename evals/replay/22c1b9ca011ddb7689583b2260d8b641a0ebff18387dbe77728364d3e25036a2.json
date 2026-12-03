@@ -1,11 +1,11 @@
 {
   "operation": "chat_completion",
   "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
-  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Kancheddzonga & Khecheopalri Lake\",\n      \"narrative\": \"Start with viewpoints showcasing Kanchendzonga’s peaks, then visit the tranquil Khecheopalri Lake. Continue to the historic Coronation Stone and finish at Kunchenjunga Waterfall, immersing in Darjeeling’s natural and cultural richness.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Tiger Hill & Mall Road\",\n      \"narrative\": \"Begin with views from Tiger Hill, then visit Tenzing Rock before exploring the Himalayan Mountaineering Institute’s exhibits. Conclude with a relaxed walk along Mall Road, experiencing local life and colonial-era charm.\"\n    }\n  ]\n}",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Scenic Viewpoints and Heritage Sites\", \"narrative\": \"The first day introduces you to breathtaking mountain vistas, serene water bodies, and historic markers that capture the region's natural and cultural richness.\"}, {\"day\": 2, \"title\": \"Hilltops, Museums, and Local Streets\", \"narrative\": \"Spend the second day at elevated viewpoints and cultural institutions, followed by relaxed strolls through bustling local avenues, offering a mix of adventure and heritage.\"}, {\"day\": 3, \"title\": \"Final Day Reflections and Farewell\", \"narrative\": \"Conclude your journey with a day of leisurely exploration, allowing for personal discoveries and reflective moments as you prepare for departure.\"}]}",
   "usage": {
     "prompt_tokens": 1823,
-    "completion_tokens": 2385,
-    "total_tokens": 4208
+    "completion_tokens": 2471,
+    "total_tokens": 4294
   },
   "retry_count": 0
 }

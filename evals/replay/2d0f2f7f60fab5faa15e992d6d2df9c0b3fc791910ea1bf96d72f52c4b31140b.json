@@ -4,14 +4,14 @@
   "content": null,
   "tool_calls": [
     {
-      "name": "build_schedule",
+      "name": "build_route",
       "arguments_json": "{\"days\":\"3\",\"interests\":\"[\\\"tea gardens\\\", \\\"nature\\\"]\"}"
     }
   ],
   "usage": {
     "prompt_tokens": 517,
-    "completion_tokens": 292,
-    "total_tokens": 809
+    "completion_tokens": 327,
+    "total_tokens": 844
   },
   "retry_count": 0
 }

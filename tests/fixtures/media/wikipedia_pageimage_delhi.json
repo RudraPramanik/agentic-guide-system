@@ -1,0 +1,24 @@
+{
+  "request": {
+    "action": "query",
+    "format": "json",
+    "prop": "pageimages",
+    "piprop": "name",
+    "redirects": "1",
+    "titles": "Delhi"
+  },
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "query": {
+      "pages": {
+        "37756": {
+          "pageid": 37756,
+          "ns": 0,
+          "title": "Delhi",
+          "pageimage": "Jama_Masjid_2011.jpg"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "destination": "manali",
+  "timestamp": "20261118T193718Z",
+  "git_sha": "6fad596",
+  "case_set_hash": "89ee20d03e83",
+  "pass_rate": 1.0,
+  "cases": [
+    {
+      "id": "man-001",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-002",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-003",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-004",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-005",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-006",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-007",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-008",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-009",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-010",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-011",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-012",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-013",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-014",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-015",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "man-016",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    }
+  ],
+  "quarantined_cases": [],
+  "judge": [
+    {
+      "id": "man-001",
+      "status": "skipped"
+    }
+  ],
+  "metrics": {
+    "duplicate_stop_count": 0
+  },
+  "suite_inventory": {
+    "non_quarantined_count": 44,
+    "destination_count": 4,
+    "destinations": [
+      "Darjeeling",
+      "Goa",
+      "Kalimpong",
+      "Manali"
+    ],
+    "composition_gaps": {},
+    "suite_undersized": false
+  }
+}

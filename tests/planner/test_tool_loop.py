@@ -192,7 +192,6 @@ def graph_mocks():
     with ExitStack() as stack:
         stack.enter_context(patch.object(builder, "parse_preferences", _noop_prefs))
         stack.enter_context(patch.object(builder, "write_narrative", _noop_narrative))
-        stack.enter_context(patch.object(builder, "record_evaluation", _noop_eval))
         stack.enter_context(
             patch("src.planner.service.record_evaluation", mock_eval)
         )

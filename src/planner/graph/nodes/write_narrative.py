@@ -8,6 +8,8 @@ from typing import Any
 
 from src.core.exceptions import WandrLLMError
 from src.core.llm.client import chat_completion, merge_token_usage
+from src.core.llm.hygiene import wrap_untrusted
+from src.core.soft_fallbacks import WARNING_NARRATIVE_TEMPLATE
 
 _NARRATIVE_SYSTEM = (
     "You write travel day titles and short paragraphs only. "
@@ -169,6 +171,31 @@ def _build_itinerary(
     }
 
 
+def narrative_messages(state: dict[str, Any]) -> list[dict[str, str]]:
+    """System instructions plus one delimited block of the locked schedule."""
+    schedule = state.get("schedule")
+    destination_name = str(state.get("destination_name") or "")
+    allowed = _place_ids_in_schedule(schedule)
+    user_payload = {
+        "destination": destination_name,
+        "days": state.get("days"),
+        "schedule_summary": schedule,
+        "allowed_place_ids": sorted(allowed),
+    }
+    return [
+        {"role": "system", "content": _NARRATIVE_SYSTEM},
+        {"role": "user", "content": wrap_untrusted(json.dumps(user_payload, default=str))},
+    ]
+
+
+def _template_warning(state: dict[str, Any]) -> list[str]:
+    """Name the template fallback. Lists are last-write-wins: return the full list."""
+    warnings = list(state.get("warnings") or [])
+    if WARNING_NARRATIVE_TEMPLATE not in warnings:
+        warnings.append(WARNING_NARRATIVE_TEMPLATE)
+    return warnings
+
+
 async def write_narrative(state: dict[str, Any]) -> dict[str, Any]:
     """Add day titles/paragraphs only; soft-fail to templates on LLM error."""
     schedule = state.get("schedule")
@@ -177,30 +204,23 @@ async def write_narrative(state: dict[str, Any]) -> dict[str, Any]:
     llm_retry_count = int(state.get("llm_retry_count") or 0)
     token_usage = dict(state.get("token_usage") or {})
 
-    user_payload = {
-        "destination": destination_name,
-        "days": state.get("days"),
-        "schedule_summary": schedule,
-        "allowed_place_ids": sorted(allowed),
-    }
-
     try:
         result = await chat_completion(
-            messages=[
-                {"role": "system", "content": _NARRATIVE_SYSTEM},
-                {"role": "user", "content": json.dumps(user_payload, default=str)},
-            ],
+            messages=narrative_messages(state),
             response_format={"type": "json_object"},
         )
         token_usage = merge_token_usage(token_usage, result.usage)
         llm_retry_count += int(result.retry_count or 0)
         content = result.content
         parsed = _parse_narrative_json(content, schedule, allowed)
+        update: dict[str, Any] = {}
         if parsed is None:
             parsed = _template_days(schedule, destination_name)
             llm_retry_count += 1
+            update["warnings"] = _template_warning(state)
         itinerary = _build_itinerary(state, parsed)
         return {
+            **update,
             "itinerary": itinerary,
             "llm_retry_count": llm_retry_count,
             "token_usage": token_usage,
@@ -212,4 +232,5 @@ async def write_narrative(state: dict[str, Any]) -> dict[str, Any]:
             "itinerary": itinerary,
             "llm_retry_count": llm_retry_count + 1,
             "token_usage": token_usage,
+            "warnings": _template_warning(state),
         }

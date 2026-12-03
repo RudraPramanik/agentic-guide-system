@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from src.core.exceptions import WandrLLMError
+from src.core.soft_fallbacks import DEGRADING_STATE_FLAGS
 from src.planner.runs.models import RunStatus
 
 
@@ -53,9 +54,7 @@ def map_generate_outcome(
     if state is not None and state.get("needs_clarification"):
         return RunOutcome(RunStatus.FAILED, "needs_clarification")
     if saved:
-        if state is not None and (
-            state.get("used_geo_fallback") or state.get("used_osrm_fallback")
-        ):
+        if state is not None and any(state.get(flag) for flag in DEGRADING_STATE_FLAGS):
             return RunOutcome(RunStatus.DEGRADED, None)
         return RunOutcome(RunStatus.COMPLETED, None)
     if terminal_event is None and task_error is None:

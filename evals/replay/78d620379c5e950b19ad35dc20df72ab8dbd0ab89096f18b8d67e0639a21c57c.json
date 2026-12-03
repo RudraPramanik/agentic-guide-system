@@ -5,13 +5,13 @@
   "tool_calls": [
     {
       "name": "finish_plan",
-      "arguments_json": "{}"
+      "arguments_json": "{\"plan_id\":\"TripPlan_Darjeeling_3days\",\"summary\":\"3 days itinerary for Darjeeling focusing on Batasia Loop and other key attractions. Includes transport, accommodation, and daily schedule.\"}"
     }
   ],
   "usage": {
-    "prompt_tokens": 539,
-    "completion_tokens": 121,
-    "total_tokens": 660
+    "prompt_tokens": 535,
+    "completion_tokens": 82,
+    "total_tokens": 617
   },
   "retry_count": 0
 }

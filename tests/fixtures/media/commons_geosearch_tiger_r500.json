@@ -1,0 +1,109 @@
+{
+  "request": {
+    "action": "query",
+    "format": "json",
+    "list": "geosearch",
+    "gscoord": "26.9948965|88.2853304",
+    "gsradius": "500",
+    "gsnamespace": "6",
+    "gslimit": "10"
+  },
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "query": {
+      "geosearch": [
+        {
+          "pageid": 143690577,
+          "ns": 6,
+          "title": "File:View from Tiger Hill Darjeeling with praying flags 1.jpg",
+          "lat": 26.994915,
+          "lon": 88.285345,
+          "dist": 2.5,
+          "primary": ""
+        },
+        {
+          "pageid": 59886465,
+          "ns": 6,
+          "title": "File:Kunchenjuga.jpg",
+          "lat": 26.99484,
+          "lon": 88.28542,
+          "dist": 10.9,
+          "primary": ""
+        },
+        {
+          "pageid": 49401318,
+          "ns": 6,
+          "title": "File:Sun rays at kanchenjunga.jpg",
+          "lat": 26.994905472222,
+          "lon": 88.285453777778,
+          "dist": 12.3,
+          "primary": ""
+        },
+        {
+          "pageid": 49401316,
+          "ns": 6,
+          "title": "File:Sun rise at tiger hill darjeeling.jpg",
+          "lat": 26.994915,
+          "lon": 88.285453777778,
+          "dist": 12.4,
+          "primary": ""
+        },
+        {
+          "pageid": 46129924,
+          "ns": 6,
+          "title": "File:Kanchenjunga from Tiger Hills.JPG",
+          "lat": 26.995,
+          "lon": 88.285277777778,
+          "dist": 12.6,
+          "primary": ""
+        },
+        {
+          "pageid": 143690579,
+          "ns": 6,
+          "title": "File:Mount Everest seen from Tiger Hill Darjeeling 1.jpg",
+          "lat": 26.994966,
+          "lon": 88.28545,
+          "dist": 14.1,
+          "primary": ""
+        },
+        {
+          "pageid": 143690580,
+          "ns": 6,
+          "title": "File:View from Tiger Hill Darjeeling with people and praying flags 1.jpg",
+          "lat": 26.995043,
+          "lon": 88.285448,
+          "dist": 20,
+          "primary": ""
+        },
+        {
+          "pageid": 143690581,
+          "ns": 6,
+          "title": "File:Panorama from Tiger Hill Darjeeling with praying flags 1.jpg",
+          "lat": 26.995078,
+          "lon": 88.285417,
+          "dist": 21.9,
+          "primary": ""
+        },
+        {
+          "pageid": 131110588,
+          "ns": 6,
+          "title": "File:Himalayas from Darjeeling DSCN5313.jpg",
+          "lat": 26.994624,
+          "lon": 88.2855,
+          "dist": 34.6,
+          "primary": ""
+        },
+        {
+          "pageid": 131110586,
+          "ns": 6,
+          "title": "File:Himalayas from Darjeeling DSCN5312.jpg",
+          "lat": 26.994624,
+          "lon": 88.2855,
+          "dist": 34.6,
+          "primary": ""
+        }
+      ]
+    }
+  }
+}

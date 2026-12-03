@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Kanchenjunga Vistas and Waterfalls\",\n      \"narrative\": \"Visit a skywalk viewpoint for Kanchenjunga panoramas, a lake viewpoint for serene waters, a historic coronation stone, and a scenic waterfall. The day showcases the region’s natural and cultural highlights.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Hill Culture and Mountain Heritage\",\n      \"narrative\": \"Start with Tiger Hill’s renowned vistas, then explore Tenzing Rock’s mountaineering legacy. Continue to the Himalayan Mountaineering Institute for historical insights, and wind down Mall Road’s vibrant atmosphere.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1861,
+    "completion_tokens": 3681,
+    "total_tokens": 5542
+  },
+  "retry_count": 0
+}
