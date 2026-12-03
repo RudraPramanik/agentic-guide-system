@@ -7,12 +7,7 @@ import math
 import time
 
 import httpx
-from tenacity import (
-    retry,
-    retry_if_exception_type,
-    stop_after_attempt,
-    wait_exponential,
-)
+from tenacity import RetryCallState, retry, retry_if_exception_type, wait_exponential
 
 from src.config import get_settings
 from src.core.exceptions import ExternalServiceError
@@ -79,9 +74,22 @@ async def _throttle() -> None:
         _last_request_at = time.monotonic()
 
 
+def _nominatim_stop(retry_state: RetryCallState) -> bool:
+    return retry_state.attempt_number >= max(1, get_settings().NOMINATIM_REQUEST_MAX_ATTEMPTS)
+
+
+def _nominatim_wait(retry_state: RetryCallState) -> float:
+    settings = get_settings()
+    backoff = wait_exponential(
+        min=max(0.0, settings.NOMINATIM_RETRY_MIN_WAIT_SECONDS),
+        max=max(0.0, settings.NOMINATIM_RETRY_MAX_WAIT_SECONDS),
+    )
+    return backoff(retry_state)
+
+
 @retry(
-    stop=stop_after_attempt(3),
-    wait=wait_exponential(min=1, max=8),
+    stop=_nominatim_stop,
+    wait=_nominatim_wait,
     retry=retry_if_exception_type((httpx.TimeoutException, httpx.ConnectError)),
     reraise=True,
 )
@@ -145,6 +153,55 @@ async def _fetch_nominatim(
         if not isinstance(data, list):
             return None
         return data
+
+
+@retry(
+    stop=_nominatim_stop,
+    wait=_nominatim_wait,
+    retry=retry_if_exception_type((httpx.TimeoutException, httpx.ConnectError)),
+    reraise=True,
+)
+async def _fetch_nominatim_endpoint(endpoint: str, params: dict[str, str | int]) -> list | dict | None:
+    settings = get_settings()
+    query = dict(params)
+    api_key = (settings.NOMINATIM_API_KEY or "").strip()
+    if api_key:
+        query["key"] = api_key
+    async with httpx.AsyncClient(timeout=_HTTP_TIMEOUT) as client:
+        response = await client.get(
+            f"{settings.NOMINATIM_BASE_URL.rstrip('/')}/{endpoint}",
+            params=query,
+            headers={"User-Agent": settings.NOMINATIM_USER_AGENT},
+        )
+        if response.status_code in _NOMINATIM_POLICY_STATUS:
+            logger.warning(
+                "nominatim_client_error", status_code=response.status_code, endpoint=endpoint
+            )
+            raise ExternalServiceError(
+                service="nominatim",
+                message="Geocoding service rejected the request",
+                details={"status_code": response.status_code, "endpoint": endpoint},
+            )
+        if 400 <= response.status_code < 500:
+            logger.warning(
+                "nominatim_client_error", status_code=response.status_code, endpoint=endpoint
+            )
+            return None
+        response.raise_for_status()
+        data = response.json()
+        return data if isinstance(data, (list, dict)) else None
+
+
+async def nominatim_get(endpoint: str, params: dict[str, str | int]) -> list | dict | None:
+    """
+    Throttled, retried GET of a Nominatim endpoint other than `search` (`lookup`, `reverse`).
+
+    Same rules as geocoding: 1 request per second in this process, retry on timeout and connect
+    error, 403/429 raise ExternalServiceError (not retried), other 4xx return None. A server error
+    after the retries raises httpx.HTTPStatusError. Nothing is cached here.
+    """
+    await _throttle()
+    return await _fetch_nominatim_endpoint(endpoint, params)
 
 
 def _parse_bbox(raw: dict) -> tuple[float | None, float | None, float | None, float | None]:

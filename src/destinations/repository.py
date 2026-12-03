@@ -6,6 +6,7 @@ import uuid
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.orm.attributes import flag_modified
 
 from src.core.database.base_repository import BaseRepository
 from src.destinations.models import Destination
@@ -17,6 +18,25 @@ class DestinationRepository(BaseRepository[Destination, uuid.UUID]):
     async def get_by_osm_place_id(self, osm_place_id: str) -> Destination | None:
         stmt = select(Destination).where(Destination.osm_place_id == osm_place_id)
         return (await self.session.execute(stmt)).scalar_one_or_none()
+
+    async def reload_area_media(self, dest: Destination) -> None:
+        """Re-read the area photo columns, so a read that waited sees what another read stored."""
+        await self.session.refresh(dest, attribute_names=["media", "area_name", "area_wikidata"])
+
+    async def set_area_media(
+        self,
+        dest: Destination,
+        *,
+        media: list,
+        area_name: str | None,
+        area_wikidata: str | None,
+    ) -> None:
+        """Store a finished area photo resolution. `media` is [] for a clean miss. Flush only."""
+        dest.media = media
+        flag_modified(dest, "media")
+        dest.area_name = area_name[:255] if area_name else None
+        dest.area_wikidata = area_wikidata
+        await self.session.flush()
 
     async def search_by_name(self, query: str, *, limit: int = 10) -> list[Destination]:
         """ILIKE on name OR display_name; order by place_count desc, then name."""

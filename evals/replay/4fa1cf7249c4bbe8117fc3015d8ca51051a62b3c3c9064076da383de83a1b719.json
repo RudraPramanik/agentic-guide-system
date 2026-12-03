@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Highlights\",\n      \"narrative\": \"Discover Darjeeling’s highlights with visits to Tiger Hill, the Himalayan Mountaineering Institute, and the Tomb of Tenzing Norgay, along with cultural spots like the Gandhi statue and Mall Road.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"City Outlook\",\n      \"narrative\": \"Enjoy a relaxed outlook over the city and tea gardens.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Ilam Exploration\",\n      \"narrative\": \"Venture into Ilam’s natural landscapes, visiting Gagre Vanjyang, zero point Ilam, and Soyak for panoramic views and adventure.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2010,
+    "completion_tokens": 1907,
+    "total_tokens": 3917
+  },
+  "retry_count": 0
+}

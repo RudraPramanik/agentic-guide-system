@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "finish_plan",
+      "arguments_json": "{\"plan\": \"4 days trekking and viewpoints in Darjeeling\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 856,
+    "completion_tokens": 47,
+    "total_tokens": 903
+  },
+  "retry_count": 0
+}

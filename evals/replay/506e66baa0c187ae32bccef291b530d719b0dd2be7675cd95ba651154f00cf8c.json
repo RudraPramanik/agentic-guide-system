@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Cultural & Natural Highlights\", \"narrative\": \"Experience Darjeeling's diverse attractions, from scenic viewpoints and historic museums to cultural landmarks and serene parks.\"}, {\"day\": 2, \"title\": \"Batasia Loop & War Memorial\", \"narrative\": \"Reflect at the War Memorial and take in panoramic views at Batasia Loop, capturing the spirit of the region.\"}]}",
+  "usage": {
+    "prompt_tokens": 1650,
+    "completion_tokens": 1892,
+    "total_tokens": 3542
+  },
+  "retry_count": 0
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "build_schedule",
+      "arguments_json": "{\"days\": \"3\", \"interests\": \"[\\\"cultural\\\"]\", \"places\": \"[\\\"Deshbandu Museum\\\", \\\"Druk museum\\\", \\\"Gandhi statue\\\", \\\"Ilam Chok Bazar\\\", \\\"Museum on third floor\\\", \\\"Natural history museum\\\", \\\"Nightingale Park\\\", \\\"Sculpture Shed\\\", \\\"Street Food Stalls\\\", \\\"The Mall Market\\\", \\\"Tomb of Tenzing Norgay\\\", \\\"War Memorial, Batasia Loop\\\", \\\"We love Sikkim sign\\\"]\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1149,
+    "completion_tokens": 463,
+    "total_tokens": 1612
+  },
+  "retry_count": 0
+}

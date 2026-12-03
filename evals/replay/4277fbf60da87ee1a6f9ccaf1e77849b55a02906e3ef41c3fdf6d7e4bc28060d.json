@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Viewpoints & Heritage\", \"narrative\": \"A day exploring panoramic mountain viewpoints and cultural landmarks, experiencing the region's natural beauty and historical significance.\"}, {\"day\": 2, \"title\": \"Himalayan Vistas & Waterfalls\", \"narrative\": \"A journey through striking skywalk views, tranquil lake vistas, and the refreshing sight of a iconic waterfall nestled in the hills.\"}, {\"day\": 3, \"title\": \"Mountain Town & Offbeat Discovery\", \"narrative\": \"A day spent in a quiet mountain town, uncovering cultural spots and natural landscapes away from the main thoroughfares.\"}]}",
+  "usage": {
+    "prompt_tokens": 1975,
+    "completion_tokens": 2052,
+    "total_tokens": 4027
+  },
+  "retry_count": 0
+}

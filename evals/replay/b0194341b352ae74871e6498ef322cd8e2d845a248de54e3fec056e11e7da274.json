@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Himalayan Vistas and Cultural Landmarks\",\n      \"narrative\": \"Begin with the sweeping Himalayan views from the Kanchendzonga skywalk, then find peace at Khecheopalri Lake, and conclude at the historic Coronation Stone, each offering a unique blend of nature and culture.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Ilam's Natural Trails and Viewpoints\",\n      \"narrative\": \"Continue to Ilam's scenic spots, starting with elevated viewpoints, moving to tranquil lake and river edges, exploring charming hillside stops, and ending at an offbeat waterfall, immersing in nature and local character.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"At Leisure in the Hills\",\n      \"narrative\": \"A relaxed day to unwind amidst Darjeeling's famous tea estates, colonial architecture, and mountain vistas. Enjoy local cafes, short walks, and the gentle rhythm of hill life at your own pace.\"\n    },\n    {\n      \"day\": 4,\n      \"title\": \"Farewell to the Mountains\",\n      \"narrative\": \"Spend your final day savoring lingering views of the Himalayas, perhaps a sunrise point or a last stroll through vibrant local markets, carrying the serenity of Darjeeling home with you.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1646,
+    "completion_tokens": 4335,
+    "total_tokens": 5981
+  },
+  "retry_count": 0
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "goa-002",
+  "destination": "Goa",
+  "raw_input": "map pin near Calangute radius 15 km beaches only",
+  "case_type": "map_pin_radius",
+  "labels": [
+    "goa",
+    "map-pin"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Calangute"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Town Highlights\",\n      \"narrative\": \"Begin with a cultural rock landmark, then explore a bustling market, sample street food, unwind in a hillside park, and finish along a scenic road with panoramic views.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Hillview Vista and Nature Walk\",\n      \"narrative\": \"Start early at a renowned viewpoint for sweeping mountain scenery, then transition to a nearby natural attraction immersed in wilderness.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Skywalk and Waterfall Experience\",\n      \"narrative\": \"Walk an elevated path with hill vistas, visit a secondary viewpoint, and conclude at a tranquil waterfall set in nature.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2049,
+    "completion_tokens": 1949,
+    "total_tokens": 3998
+  },
+  "retry_count": 0
+}

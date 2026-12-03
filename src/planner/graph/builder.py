@@ -8,7 +8,6 @@ from langgraph.graph import END, START, StateGraph
 
 from src.planner.graph.nodes.agent import agent_node
 from src.planner.graph.nodes.parse_preferences import parse_preferences
-from src.planner.graph.nodes.record_evaluation import record_evaluation
 from src.planner.graph.nodes.tool_executor import tool_executor_node
 from src.planner.graph.nodes.write_narrative import write_narrative
 from src.planner.graph.state import TravelState
@@ -27,13 +26,18 @@ def _route_after_tools(
 
 
 def build_planner_graph() -> Any:
-    """Build and compile the planner graph. Raises loudly on wiring errors."""
+    """Build and compile the planner graph. Raises loudly on wiring errors.
+
+    Evaluation is not a graph node. ``PlannerService.generate`` writes exactly one
+    ``TripEvaluation`` per generation after the graph returns, times out, aborts or is
+    cancelled. A graph-level write would add a second row on the success path and
+    would not see timing or run context.
+    """
     graph = StateGraph(TravelState)
     graph.add_node("parse_preferences", parse_preferences)
     graph.add_node("agent", agent_node)
     graph.add_node("tool_executor", tool_executor_node)
     graph.add_node("write_narrative", write_narrative)
-    graph.add_node("record_evaluation", record_evaluation)
 
     graph.add_edge(START, "parse_preferences")
     graph.add_edge("parse_preferences", "agent")
@@ -47,8 +51,7 @@ def build_planner_graph() -> Any:
             "__end__": END,
         },
     )
-    graph.add_edge("write_narrative", "record_evaluation")
-    graph.add_edge("record_evaluation", END)
+    graph.add_edge("write_narrative", END)
     return graph.compile()
 
 

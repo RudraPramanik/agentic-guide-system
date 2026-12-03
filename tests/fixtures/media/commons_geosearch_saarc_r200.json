@@ -1,0 +1,109 @@
+{
+  "request": {
+    "action": "query",
+    "format": "json",
+    "list": "geosearch",
+    "gscoord": "23.7498699|90.3932375",
+    "gsradius": "200",
+    "gsnamespace": "6",
+    "gslimit": "10"
+  },
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "query": {
+      "geosearch": [
+        {
+          "pageid": 124114255,
+          "ns": 6,
+          "title": "File:সার্ক ফোয়ারা ছবি ৩.jpg",
+          "lat": 23.74987,
+          "lon": 90.39323,
+          "dist": 0.8,
+          "primary": ""
+        },
+        {
+          "pageid": 154727768,
+          "ns": 6,
+          "title": "File:সার্ক ফোয়ারা, ২০২৪.jpg",
+          "lat": 23.74987,
+          "lon": 90.39323,
+          "dist": 0.8,
+          "primary": ""
+        },
+        {
+          "pageid": 124114139,
+          "ns": 6,
+          "title": "File:সার্ক ফোয়ারা ছবি ১.jpg",
+          "lat": 23.74987,
+          "lon": 90.39323,
+          "dist": 0.8,
+          "primary": ""
+        },
+        {
+          "pageid": 96195849,
+          "ns": 6,
+          "title": "File:সার্ক ফোয়ারা.jpg",
+          "lat": 23.74987,
+          "lon": 90.39323,
+          "dist": 0.8,
+          "primary": ""
+        },
+        {
+          "pageid": 124114206,
+          "ns": 6,
+          "title": "File:সার্ক ফোয়ারা ছবি ২.jpg",
+          "lat": 23.74987,
+          "lon": 90.39323,
+          "dist": 0.8,
+          "primary": ""
+        },
+        {
+          "pageid": 124114304,
+          "ns": 6,
+          "title": "File:সার্ক ফোয়ারা ছবি ৪.jpg",
+          "lat": 23.74987,
+          "lon": 90.39323,
+          "dist": 0.8,
+          "primary": ""
+        },
+        {
+          "pageid": 97132765,
+          "ns": 6,
+          "title": "File:1.সার্ক ফোয়ারা.jpg",
+          "lat": 23.749828,
+          "lon": 90.393186,
+          "dist": 7,
+          "primary": ""
+        },
+        {
+          "pageid": 117555155,
+          "ns": 6,
+          "title": "File:Haimanti Rakshit 1.jpg",
+          "lat": 23.750008,
+          "lon": 90.393425,
+          "dist": 24.5,
+          "primary": ""
+        },
+        {
+          "pageid": 191183262,
+          "ns": 6,
+          "title": "File:কংক্রিটের শহরে. October 2025.jpg",
+          "lat": 23.750075,
+          "lon": 90.393019,
+          "dist": 31.9,
+          "primary": ""
+        },
+        {
+          "pageid": 147381810,
+          "ns": 6,
+          "title": "File:Kawran Bazar metro station 1.jpg",
+          "lat": 23.750328,
+          "lon": 90.393331,
+          "dist": 51.8,
+          "primary": ""
+        }
+      ]
+    }
+  }
+}

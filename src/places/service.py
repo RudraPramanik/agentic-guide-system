@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.exceptions import WandrLLMError
 from src.core.llm.client import chat_completion  # module-scope — patchable in tests
+from src.core.llm.hygiene import wrap_untrusted
 from src.core.pagination import PageParams
 from src.destinations.exceptions import DestinationNotFoundError
 from src.destinations.repository import DestinationRepository
@@ -26,6 +27,31 @@ log = structlog.get_logger()
 class ParsedEnrichment:
     summary: str
     tags: list[str]
+
+
+def enrich_prompt(place: Place) -> list[dict[str, str]]:
+    """Vocabulary stays instruction text. Name, category, and OSM tags are data."""
+    data = wrap_untrusted(
+        json.dumps(
+            {
+                "name": place.name,
+                "category": place.category,
+                "tags": place.tags,
+            },
+            default=str,
+        )
+    )
+    return [
+        {
+            "role": "user",
+            "content": (
+                "Return a JSON object with exactly two keys: "
+                '"summary" (1-3 sentence description) and '
+                '"tags" (a list of zero or more values from this exact vocabulary: '
+                f"{PLACE_TAG_VOCAB}).\n{data}"
+            ),
+        }
+    ]
 
 
 class PlaceService:
@@ -61,21 +87,9 @@ class PlaceService:
         so the batch script (3.5) can run this concurrently across many places while
         keeping the actual DB write serialized on one session.
         """
-        prompt = [
-            {
-                "role": "user",
-                "content": (
-                    f"Place name: {place.name}\nCategory: {place.category}\n"
-                    f"Raw tags: {place.tags}\n\n"
-                    "Return a JSON object with exactly two keys: "
-                    '"summary" (1-3 sentence description) and '
-                    f'"tags" (a list of zero or more values from this exact vocabulary: {PLACE_TAG_VOCAB}).'
-                ),
-            }
-        ]
         try:
             result = await chat_completion(
-                messages=prompt, response_format={"type": "json_object"}
+                messages=enrich_prompt(place), response_format={"type": "json_object"}
             )
             raw = result.content if hasattr(result, "content") else result
         except WandrLLMError as e:

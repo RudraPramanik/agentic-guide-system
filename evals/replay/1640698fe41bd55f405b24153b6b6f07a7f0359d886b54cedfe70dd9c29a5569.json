@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Cultural & Natural Highlights\", \"narrative\": \"Start at Tenzing Rock for panoramic views, then visit the Natural history museum to explore local ecology, walk through The Mall Market, pay respects at the Gandhi statue, relax at Nightingale Park, and end at the Tomb of Tenzing Norgay.\"}, {\"day\": 2, \"title\": \"Darjeeling Icon & Leisure\", \"narrative\": \"Begin at the We love Sikkim sign, a photogenic landmark celebrating regional culture, and enjoy a relaxed afternoon discovering the town's charming atmosphere.\"}]}",
+  "usage": {
+    "prompt_tokens": 1615,
+    "completion_tokens": 5775,
+    "total_tokens": 7390
+  },
+  "retry_count": 0
+}

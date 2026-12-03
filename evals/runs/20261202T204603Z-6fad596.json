@@ -1,0 +1,153 @@
+{
+  "destination": "darjeeling",
+  "timestamp": "20261202T204603Z",
+  "git_sha": "6fad596",
+  "case_set_hash": "75f7af9c24c2",
+  "pass_rate": 1.0,
+  "cases": [
+    {
+      "id": "dar-001",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 5.03467327767862,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-002",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 1.1188837185308085,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-003",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 32.03924669323279,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-004",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 2.623392150418451,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-005",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 16.719463308608905,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-006",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 5.80121111182686,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-007",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 18.567949305430176,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-008",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 14.62755089911349,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-009",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 18.67467312909711,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-010",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 19.251165880832943,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-011",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 16.077100500729117,
+      "schedule_feasibility": 1.0
+    },
+    {
+      "id": "dar-012",
+      "passed": true,
+      "reasons": [],
+      "mode": "generate",
+      "quarantined": false,
+      "duplicate_stop_count": 0,
+      "geographic_coherence_km": 16.900207084738508,
+      "schedule_feasibility": 1.0
+    }
+  ],
+  "quarantined_cases": [],
+  "judge": [
+    {
+      "id": "dar-001",
+      "status": "skipped"
+    }
+  ],
+  "metrics": {
+    "duplicate_stop_count": 0,
+    "geographic_coherence_km": 13.952959755019814,
+    "schedule_feasibility": 1.0
+  },
+  "suite_inventory": {
+    "non_quarantined_count": 44,
+    "destination_count": 4,
+    "destinations": [
+      "Darjeeling",
+      "Goa",
+      "Kalimpong",
+      "Manali"
+    ],
+    "composition_gaps": {},
+    "suite_undersized": false
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "goa-003",
+  "destination": "Goa",
+  "raw_input": "stay near Calangute beach road explore nearby",
+  "case_type": "neighborhood_or_address",
+  "labels": [
+    "goa",
+    "neighborhood"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 3,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Calangute"
+  ]
+}

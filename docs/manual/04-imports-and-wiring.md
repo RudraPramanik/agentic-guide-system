@@ -19,6 +19,7 @@ flowchart TD
   M --> MW2[RateLimitMiddleware]
   M --> AR[auth/router]
   M --> DR[destinations/router]
+  M --> LR[location_intelligence/router]
   M --> PR[places/router]
   M --> PLR[planner/router]
   M --> TR[trips/router]
@@ -34,7 +35,7 @@ flowchart TD
 | `src/main.py` | `ensure_places_collection`, embedding load | Qdrant + MiniLM lifespan |
 | `src/main.py` | `WandrError`, `ApiResponse`, `ErrorResponse` | Global handlers |
 | `src/main.py` | `CORSMiddleware`, `RequestLoggingMiddleware`, `RateLimitMiddleware` | Cross-cutting |
-| `src/main.py` | `auth.router`, `destinations.router`, `places.router`, `planner.router`, `trips.router` | Mount HTTP routes |
+| `src/main.py` | `auth.router`, `destinations.router`, `locations.router`, `places.router`, `planner.router`, `trips.router` | Mount HTTP routes |
 
 ---
 
@@ -214,13 +215,13 @@ flowchart TD
   AG -->|pending_tool_calls| TE[tool_executor_node]
   TE -->|execute_tool + apply_tool_result| AG
   AG -->|plan_complete / abort| WN[write_narrative]
-  WN --> RE[record_evaluation]
   TE --> REG[tools/registry execute_tool]
   REG --> BODY[tool bodies]
   BODY --> TE_ENG[travel_engine / search / geo via tools]
   AG --> LLM[core/llm chat_with_tools]
   PP --> LLM2[core/llm chat_completion]
   WN --> LLM2
+  SVC[PlannerService.generate] --> RE[record_evaluation]
   RE --> EV[evaluation/service record_generation]
   BLD[graph/builder get_compiled_graph] --> PP
 ```
@@ -232,10 +233,10 @@ flowchart TD
 | `execute_tool` | `TOOL_REGISTRY` + phase/precondition gates | Typed contracts; tools return `ToolResult` only |
 | `apply_tool_result` | orchestration sole writer | Tools never mutate `TravelState` |
 | Graph nodes | `ToolContext` from `config["configurable"]` | Cached compiled graph shared across requests |
-| `record_evaluation` | `EvaluationService` | Best-effort persist; warning on DB fail |
-| `builder` | LangGraph compile singleton | agent→executor unconditional; bookends on complete |
+| `record_evaluation` | `EvaluationService` | Best-effort persist; warning on DB fail. A function called by `PlannerService.generate`, not a graph node |
+| `builder` | LangGraph compile singleton | agent→executor unconditional; `write_narrative` → END |
 
-Clarification exit ends at END **without** graph `record_evaluation`; `PlannerService` still records after invoke/timeout.
+`PlannerService.generate` is the single evaluation writer: one row per generation on success, clarification, timeout, recursion abort, and client-disconnect cancel. The graph has no evaluation node (it wrote a second row on success).
 
 ---
 
@@ -320,15 +321,66 @@ Golden accuracy is **offline** (`scripts/run_evals.py`) — not Langfuse Dataset
 
 ---
 
+## Location intelligence (v8)
+
+```mermaid
+flowchart LR
+  R[location_intelligence/router] --> S[location_intelligence/service]
+  S --> LIB[resolver / search_area]
+  S --> GEO[geo/geocoder]
+  R --> FLAG[LOCATION_V2_ENABLED]
+```
+
+| From | Imports | Why |
+|------|---------|-----|
+| `main.py` | `location_intelligence.router` | Mount; routes 404 when flag off |
+| Location service | geocode + catalog reads | No destination upsert |
+
+## Planner runs + reasoning (v8)
+
+```mermaid
+flowchart TD
+  PLR[planner/router] --> RUNS[planner/runs/service]
+  PLR --> PS[planner/service generate]
+  PS --> REAS[planner/reasoning]
+  REAS --> LLM[core/llm chat_completion]
+  RUNS --> FLAG1[RUN_TRACKING_ENABLED]
+  REAS --> FLAG2[REASONING_LAYER_ENABLED]
+```
+
+| From | Imports | Why |
+|------|---------|-----|
+| `planner/router` | `PlannerRunService` | Status + `GET /runs/{run_id}` when tracking on |
+| `planner/service` | reasoning wrappers | Optional notes/shadow after terminal; not TOOL_REGISTRY |
+| Reasoning | `chat_completion` only | ADR-013 stay off; flags default false |
+
+## Stays + media siblings (v8 Slice 9)
+
+```mermaid
+flowchart TD
+  TR[trips/router stays] --> TS[trips/service]
+  PR[places/router media] --> MS[places/media_service]
+  MS --> MEDIA[geo/media facade]
+  TS --> LODGE[LODGING_V1_ENABLED]
+  MS --> MENRICH[MEDIA_ENRICH_ENABLED]
+```
+
+| From | Imports | Why |
+|------|---------|-----|
+| Trips stays routes | trip service / lodging places | Suggestions are **not** route stops; post-save only |
+| Places/trips media | `media_service` → `geo/media` | Sibling reads; attribution required; not on `PlaceOut` |
+| Planner generate | — | Must **not** import lodging client or `geo/media` |
+
 ## What is *not* wired yet
 
 - Evaluation HTTP — generation persist + edit flag are real; no evaluation router.
 - `auth/dependencies.py` — unused placeholder.
 - V6.2 / V6.3 embedding bump / cross-encoder — deferred.
+- Production flag enablement / remaining Slice 8 drills — see `docs/context.md`.
 
-Planner SSE generate, trips HTTP + day edits, Redis/in-memory cache backends, and Langfuse generate wrap **are** wired — see sections above.
+Planner SSE generate, trips HTTP + day edits, Redis/in-memory cache backends, Langfuse generate wrap, location/runs/stays/media **code paths** **are** wired (flags default false) — see sections above.
 
-## P2–P7 + v7 verification wiring
+## P2–P7 + v7 + v8 verification wiring
 
 | Path | Role |
 |------|------|
@@ -339,12 +391,15 @@ Planner SSE generate, trips HTTP + day edits, Redis/in-memory cache backends, an
 | `tests/search/` | Qdrant / embeddings / hybrid index tests |
 | `tests/travel_engine/`, `tests/planner/` | Purity + tool-loop + SSE/cache + tracing wrap |
 | `tests/trips/` | Trips HTTP / ownership / claim / day edits |
-| `tests/evaluation/` | Evaluation service / scorers |
+| `tests/evaluation/` | Evaluation service / scorers / judge |
+| `tests/location_intelligence/` | Location library + flag HTTP |
+| `tests/architecture/` | Import / purity / flag / finding guardrails |
 | `tests/core/` | Cache backends + Redis rate limiter fail-open |
 | `scripts/test_p4_smoke.py` | Offline Fake travel_engine pipeline |
 | `scripts/test_agent.py` | P5 agent smoke |
 | `scripts/test_p6_smoke.py` | P6 SSE + trips + cache proof |
 | `scripts/test_p7_smoke.py` | P7 edit + TripEditEvent + GeoJSON |
-| `scripts/run_evals.py` | Golden harness + baseline diff |
+| `scripts/run_evals.py` | Golden harness + baseline diff / `--replay` |
+| `scripts/compare_reasoning.py` | Reasoning compare (no baseline update) |
 
 Next: [05 — How to change](05-how-to-change.md)

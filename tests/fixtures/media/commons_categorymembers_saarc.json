@@ -1,0 +1,72 @@
+{
+  "request": {
+    "action": "query",
+    "format": "json",
+    "list": "categorymembers",
+    "cmtitle": "Category:SAARC Fountain",
+    "cmtype": "file",
+    "cmlimit": "10"
+  },
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "continue": {
+      "cmcontinue": "file|534141524320464f554e5441494e2030322e4a5047|62592987",
+      "continue": "-||"
+    },
+    "query": {
+      "categorymembers": [
+        {
+          "pageid": 97132765,
+          "ns": 6,
+          "title": "File:1.সার্ক ফোয়ারা.jpg"
+        },
+        {
+          "pageid": 57302971,
+          "ns": 6,
+          "title": "File:Dhaka Traffic (2).jpg"
+        },
+        {
+          "pageid": 82713871,
+          "ns": 6,
+          "title": "File:Final edited DVD 3 - 14 a SAARK FOARA.jpg"
+        },
+        {
+          "pageid": 70088797,
+          "ns": 6,
+          "title": "File:SAARC Fountain (1).jpg"
+        },
+        {
+          "pageid": 63108555,
+          "ns": 6,
+          "title": "File:SAARC Fountain (17484858079).jpg"
+        },
+        {
+          "pageid": 70088799,
+          "ns": 6,
+          "title": "File:SAARC Fountain (2).jpg"
+        },
+        {
+          "pageid": 70088800,
+          "ns": 6,
+          "title": "File:SAARC Fountain (3).jpg"
+        },
+        {
+          "pageid": 70088802,
+          "ns": 6,
+          "title": "File:SAARC Fountain (4).jpg"
+        },
+        {
+          "pageid": 70088804,
+          "ns": 6,
+          "title": "File:SAARC Fountain (5).jpg"
+        },
+        {
+          "pageid": 72706956,
+          "ns": 6,
+          "title": "File:SAARC Fountain 01.jpg"
+        }
+      ]
+    }
+  }
+}

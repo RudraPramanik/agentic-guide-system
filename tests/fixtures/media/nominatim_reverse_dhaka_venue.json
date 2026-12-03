@@ -1,0 +1,52 @@
+{
+  "request": {
+    "lat": "23.7355665",
+    "lon": "90.3843559",
+    "zoom": 10,
+    "format": "jsonv2",
+    "extratags": 1
+  },
+  "status": 200,
+  "response": {
+    "place_id": 251256912,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright",
+    "osm_type": "node",
+    "osm_id": 3442474911,
+    "lat": "23.7643863",
+    "lon": "90.3890144",
+    "category": "place",
+    "type": "city",
+    "place_rank": 15,
+    "importance": 0.6557635293352552,
+    "addresstype": "city",
+    "name": "ঢাকা",
+    "display_name": "ঢাকা, ঢাকা মহানগর, ঢাকা জেলা, ঢাকা বিভাগ, 1215, বাংলাদেশ",
+    "address": {
+      "city": "ঢাকা",
+      "county": "ঢাকা মহানগর",
+      "state_district": "ঢাকা জেলা",
+      "ISO3166-2-lvl5": "BD-13",
+      "state": "ঢাকা বিভাগ",
+      "ISO3166-2-lvl4": "BD-C",
+      "postcode": "1215",
+      "country": "বাংলাদেশ",
+      "country_code": "bd"
+    },
+    "extratags": {
+      "capital": "yes",
+      "wikidata": "Q1354",
+      "wikipedia": "en:Dhaka",
+      "is_capital": "country",
+      "population": "21741000",
+      "population:date": "2021",
+      "ISO3166-1:alpha2": "BD",
+      "capital_ISO3166-1": "yes"
+    },
+    "boundingbox": [
+      "23.6043863",
+      "23.9243863",
+      "90.2290144",
+      "90.5490144"
+    ]
+  }
+}

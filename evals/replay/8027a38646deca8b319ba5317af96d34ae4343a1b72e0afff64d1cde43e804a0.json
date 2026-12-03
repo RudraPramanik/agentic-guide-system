@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "build_schedule",
+      "arguments_json": "{\"days\": \"4\", \"interests\": \"[\\\"trek\\\", \\\"viewpoints\\\"]\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1246,
+    "completion_tokens": 210,
+    "total_tokens": 1456
+  },
+  "retry_count": 0
+}

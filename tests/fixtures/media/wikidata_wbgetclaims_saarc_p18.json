@@ -1,0 +1,56 @@
+{
+  "request": {
+    "action": "wbgetclaims",
+    "format": "json",
+    "entity": "Q7388426",
+    "property": "P18"
+  },
+  "status": 200,
+  "response": {
+    "claims": {
+      "P18": [
+        {
+          "mainsnak": {
+            "snaktype": "value",
+            "property": "P18",
+            "hash": "26cf9c41d1ab8717fd790f84f1575b39b7747850",
+            "datavalue": {
+              "value": "Saarc Fowara1.JPG",
+              "type": "string"
+            },
+            "datatype": "commonsMedia"
+          },
+          "type": "statement",
+          "id": "Q7388426$B4CD6582-3F28-4FE6-B11C-EEFBF191FBD6",
+          "rank": "normal",
+          "references": [
+            {
+              "hash": "c456dc5cd2117249948c288206ff3f8b1bf574f0",
+              "snaks": {
+                "P143": [
+                  {
+                    "snaktype": "value",
+                    "property": "P143",
+                    "hash": "e17507043402fe54ae6c4d65cc51f46cec987de9",
+                    "datavalue": {
+                      "value": {
+                        "entity-type": "item",
+                        "numeric-id": 8449,
+                        "id": "Q8449"
+                      },
+                      "type": "wikibase-entityid"
+                    },
+                    "datatype": "wikibase-item"
+                  }
+                ]
+              },
+              "snaks-order": [
+                "P143"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

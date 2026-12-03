@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "finish_plan",
+      "arguments_json": "{\"plan\": \"4 days trekking and viewpoints itinerary for Darjeeling, including key trek routes and scenic viewpoints, optimized for 4 days with no invented places or times.\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 857,
+    "completion_tokens": 71,
+    "total_tokens": 928
+  },
+  "retry_count": 0
+}

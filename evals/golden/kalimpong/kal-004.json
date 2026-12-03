@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "id": "kal-004",
+  "destination": "Kalimpong",
+  "raw_input": "2 days Kalimpong with routing fallback allowed",
+  "case_type": "routing_failure",
+  "labels": [
+    "kalimpong",
+    "routing"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12,
+    "no_geo_fallback": false
+  }
+}

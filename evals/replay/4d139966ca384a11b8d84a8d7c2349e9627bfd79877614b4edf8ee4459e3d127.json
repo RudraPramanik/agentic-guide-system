@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Sunrise & Heritage Exploration\", \"narrative\": \"Start with a celebrated hillside destination, then move through cultural sites and local experiences that reflect the area's character. Additional stops include historic monuments and a peaceful park, providing a well-rounded introduction to the region's offerings.\"}, {\"day\": 2, \"title\": \"City Views & Quirky Photo Stops\", \"narrative\": \"Begin with a vantage point offering sweeping views of the city and its famous plantations, followed by a playful landmark perfect for photographs. The remainder of the day allows for leisurely exploration of the immediate area.\"}, {\"day\": 3, \"title\": \"Countryside Vistas & Natural Landscapes\", \"narrative\": \"Travel to elevated and rural attractions that showcase the landscape's natural beauty and cultural depth. The itinerary includes viewpoints and sites that highlight the region's unique geography and heritage.\"}]}",
+  "usage": {
+    "prompt_tokens": 2011,
+    "completion_tokens": 2982,
+    "total_tokens": 4993
+  },
+  "retry_count": 0
+}

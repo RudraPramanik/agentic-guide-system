@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "drill_catalog": {
+    "flag_rollback_defaults_off": {
+      "status": "exists",
+      "notes": "Legacy generate with V2 flags at defaults"
+    },
+    "flag_rollback_individual": {
+      "status": "exists",
+      "notes": "On-then-off with isolated cache; shared-cache cross-serve closed by planner_cache_fingerprint"
+    },
+    "alembic_upgrade_downgrade": {
+      "status": "exists"
+    },
+    "qdrant_unavailable": {
+      "status": "exists"
+    },
+    "osrm_unavailable": {
+      "status": "exists"
+    },
+    "nominatim_unavailable": {
+      "status": "exists"
+    },
+    "llm_unavailable": {
+      "status": "exists"
+    },
+    "sse_disconnect_reconnect": {
+      "status": "exists"
+    },
+    "client_abort_cancel": {
+      "status": "exists"
+    },
+    "planner_cache_fingerprint": {
+      "status": "exists",
+      "satisfied_by": "code",
+      "notes": "Cache key isolates TRAVEL_ENGINE/VALIDATOR/READINESS/CANONICAL via flag fingerprint; unit proof in tests/planner/test_planner_cache.py"
+    }
+  },
+  "assertion_map": {
+    "test_qdrant_outage": "qdrant_unavailable",
+    "test_osrm_outage": "osrm_unavailable",
+    "test_nominatim_outage_serves_known": "nominatim_unavailable",
+    "test_llm_outage": "llm_unavailable",
+    "test_disconnect_cancels": "sse_disconnect_reconnect",
+    "test_reconnect_with_the_same_key": "sse_disconnect_reconnect",
+    "test_cancel_stops_provider_spend": "client_abort_cancel",
+    "test_flag_on_then_off": "flag_rollback_individual"
+  },
+  "flags": {
+    "LOCATION_V2_ENABLED": {
+      "stages": {
+        "internal": {
+          "required_drills": ["nominatim_unavailable", "flag_rollback_defaults_off"],
+          "required_cells": ["p50_latency_ms"]
+        },
+        "shadow": {
+          "required_drills": [
+            "nominatim_unavailable",
+            "flag_rollback_defaults_off",
+            "flag_rollback_individual"
+          ],
+          "required_cells": ["p50_latency_ms", "p95_latency_ms"]
+        },
+        "limited_beta": {
+          "required_drills": [
+            "nominatim_unavailable",
+            "llm_unavailable",
+            "sse_disconnect_reconnect"
+          ],
+          "required_cells": ["p50_latency_ms", "p95_latency_ms", "invalid_trip_rate"]
+        },
+        "gradual": {
+          "required_drills": [
+            "nominatim_unavailable",
+            "llm_unavailable",
+            "sse_disconnect_reconnect",
+            "client_abort_cancel"
+          ],
+          "required_cells": [
+            "p50_latency_ms",
+            "p95_latency_ms",
+            "invalid_trip_rate",
+            "llm_calls_per_trip"
+          ]
+        }
+      }
+    },
+    "TRAVEL_ENGINE_V2_ENABLED": {
+      "stages": {
+        "internal": {
+          "required_drills": [
+            "flag_rollback_individual",
+            "planner_cache_fingerprint"
+          ],
+          "required_cells": [
+            "duplicate_stop_count",
+            "schedule_feasibility",
+            "geographic_coherence_km"
+          ]
+        },
+        "shadow": {
+          "required_drills": [
+            "flag_rollback_individual",
+            "planner_cache_fingerprint"
+          ],
+          "required_cells": [
+            "duplicate_stop_count",
+            "schedule_feasibility",
+            "geographic_coherence_km",
+            "p50_latency_ms"
+          ]
+        },
+        "gradual": {
+          "required_drills": [
+            "osrm_unavailable",
+            "flag_rollback_individual",
+            "planner_cache_fingerprint"
+          ],
+          "required_cells": [
+            "duplicate_stop_count",
+            "schedule_feasibility",
+            "geographic_coherence_km",
+            "p50_latency_ms",
+            "p95_latency_ms"
+          ]
+        }
+      }
+    },
+    "VALIDATOR_V2_ENFORCE": {
+      "stages": {
+        "internal": {
+          "required_drills": [
+            "flag_rollback_individual",
+            "planner_cache_fingerprint"
+          ],
+          "required_cells": ["invalid_trip_rate"]
+        }
+      }
+    },
+    "READINESS_V2_ENABLED": {
+      "stages": {
+        "internal": {
+          "required_drills": [
+            "flag_rollback_individual",
+            "planner_cache_fingerprint"
+          ],
+          "required_cells": ["p50_latency_ms"]
+        }
+      }
+    },
+    "CANONICAL_TRIP_V2_ENABLED": {
+      "stages": {
+        "internal": {
+          "required_drills": [
+            "flag_rollback_individual",
+            "planner_cache_fingerprint"
+          ],
+          "required_cells": ["p50_latency_ms"]
+        }
+      }
+    },
+    "LODGING_V1_ENABLED": {
+      "stages": {
+        "internal": {
+          "required_drills": ["flag_rollback_defaults_off"],
+          "required_cells": []
+        }
+      }
+    },
+    "MEDIA_ENRICH_ENABLED": {
+      "stages": {
+        "internal": {
+          "required_drills": ["flag_rollback_defaults_off"],
+          "required_cells": [],
+          "notes": "Held beyond internal per rollout checklist; URL tests do not advance"
+        }
+      }
+    },
+    "REASONING_LAYER_ENABLED": {
+      "stages": {
+        "internal": {
+          "required_drills": [],
+          "required_cells": [],
+          "notes": "ADR-013 stay off — checker always holds"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Cultural & Food Day\", \"narrative\": \"Explore the Deshbandu Museum, the Natural history museum, and the Street Food Stalls, experiencing Darjeeling's culture, nature, and local flavors.\"}]}",
+  "usage": {
+    "prompt_tokens": 835,
+    "completion_tokens": 1770,
+    "total_tokens": 2605
+  },
+  "retry_count": 0
+}

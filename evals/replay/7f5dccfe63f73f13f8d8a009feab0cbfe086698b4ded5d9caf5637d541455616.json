@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Museum & Market Day\",\n      \"narrative\": \"A cultural and natural journey through Darjeeling's museums, heritage institutes, parks, and market roads, blending family-friendly exhibits with scenic viewpoints and local exploration.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Hilltop Viewpoints & Adventure\",\n      \"narrative\": \"Morning and midday excursions to elevated viewpoints and natural attractions, focusing on panoramic landscapes and adventure opportunities.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Ilam Countryside & Cultural Sites\",\n      \"narrative\": \"Rural exploration featuring viewpoints, trekking paths, cultural sites, bazaars, and natural landmarks, offering both adventure and relaxed discovery.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2916,
+    "completion_tokens": 3507,
+    "total_tokens": 6423
+  },
+  "retry_count": 0
+}

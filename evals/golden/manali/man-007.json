@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "man-007",
+  "destination": "Manali",
+  "raw_input": "3 days Manali when model unavailable accept partial",
+  "case_type": "llm_unavailable",
+  "labels": [
+    "manali",
+    "llm"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 3,
+    "max_tool_calls": 8
+  }
+}

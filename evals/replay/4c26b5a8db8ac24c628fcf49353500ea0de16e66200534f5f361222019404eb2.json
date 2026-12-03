@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "finish_plan",
+      "arguments_json": "{\"plan\": \"3 days cultural heritage itinerary for Darjeeling, including key cultural sites such as tea gardens, monasteries, and local markets, with daily schedules and recommendations.\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 847,
+    "completion_tokens": 68,
+    "total_tokens": 915
+  },
+  "retry_count": 0
+}

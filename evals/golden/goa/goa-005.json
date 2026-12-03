@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "goa-005",
+  "destination": "Goa",
+  "raw_input": "3 days Goa with suggested beach not auto-routed",
+  "case_type": "guide_suggestion",
+  "labels": [
+    "goa",
+    "guide"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 3,
+    "max_tool_calls": 12
+  },
+  "must_include_places": [
+    "Calangute"
+  ]
+}

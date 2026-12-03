@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "build_schedule",
+      "arguments_json": "{\"itinerary\": \"[[\\\"Tomb of Tenzing Norgay\\\", \\\"Khecheopalri Lake Viewpoint\\\", \\\"Sculpture Shed\\\"], [\\\"Yuksom\\\", \\\"Nightingale Park\\\", \\\"Deshbandu Museum\\\"], [\\\"Ilam Chok Bazar\\\", \\\"Dhobi dhara, Ilam\\\", \\\"zero point Ilam\\\"]]\", \"days\": \"3\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 1317,
+    "completion_tokens": 1544,
+    "total_tokens": 2861
+  },
+  "retry_count": 0
+}

@@ -1,0 +1,104 @@
+{
+  "request": {
+    "action": "query",
+    "format": "json",
+    "prop": "imageinfo",
+    "iiprop": "url|extmetadata|mime|size",
+    "titles": "File:Hotel_Chamberlin,_Old_Point_Comfort,_Va._(IA_hotelchamberlino00newy).pdf"
+  },
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "query": {
+      "normalized": [
+        {
+          "from": "File:Hotel_Chamberlin,_Old_Point_Comfort,_Va._(IA_hotelchamberlino00newy).pdf",
+          "to": "File:Hotel Chamberlin, Old Point Comfort, Va. (IA hotelchamberlino00newy).pdf"
+        }
+      ],
+      "pages": {
+        "97632593": {
+          "pageid": 97632593,
+          "ns": 6,
+          "title": "File:Hotel Chamberlin, Old Point Comfort, Va. (IA hotelchamberlino00newy).pdf",
+          "imagerepository": "local",
+          "imageinfo": [
+            {
+              "size": 2411565,
+              "width": 802,
+              "height": 1472,
+              "pagecount": 20,
+              "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Hotel_Chamberlin%2C_Old_Point_Comfort%2C_Va._%28IA_hotelchamberlino00newy%29.pdf?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "descriptionurl": "https://commons.wikimedia.org/wiki/File:Hotel_Chamberlin,_Old_Point_Comfort,_Va._(IA_hotelchamberlino00newy).pdf",
+              "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/97632593",
+              "extmetadata": {
+                "DateTime": {
+                  "value": "2020-12-16 04:30:34",
+                  "source": "mediawiki-metadata",
+                  "hidden": ""
+                },
+                "ObjectName": {
+                  "value": "<div class=\"fn\">\nHotel Chamberlin, Old Point Comfort, Va.</div>",
+                  "source": "commons-desc-page"
+                },
+                "CommonsMetadataExtension": {
+                  "value": 1.2,
+                  "source": "extension",
+                  "hidden": ""
+                },
+                "Categories": {
+                  "value": "Hampton, Virginia|Files with no machine-readable author|Books about Virginia|Books from New York (state)|Scans from the Internet Archive/unverified|PD US expired|Scans from the Internet Archive|Books uploaded by Fæ|Books without Wikidata item|Scans sponsored by Sloan Foundation|Hotel advertising",
+                  "source": "commons-categories",
+                  "hidden": ""
+                },
+                "Assessments": {
+                  "value": "",
+                  "source": "commons-categories",
+                  "hidden": ""
+                },
+                "ImageDescription": {
+                  "value": "<div class=\"description\">\nSubjects: Chamberlin Hotel (Old Point Comfort, Va.)</div>",
+                  "source": "commons-desc-page"
+                },
+                "Credit": {
+                  "value": "<dl><dd><a href=\"//archive.org/details/hotelchamberlino00newy\" class=\"extiw\" title=\"iarchive:hotelchamberlino00newy\"><bdi class=\"description en\" lang=\"en\" dir=\"ltr\">Internet Archive identifier:</bdi> hotelchamberlino00newy</a></dd>\n<dd><a rel=\"nofollow\" class=\"external free\" href=\"https://archive.org/download/hotelchamberlino00newy/hotelchamberlino00newy.pdf\">https://archive.org/download/hotelchamberlino00newy/hotelchamberlino00newy.pdf</a></dd></dl>",
+                  "source": "commons-desc-page"
+                },
+                "LicenseShortName": {
+                  "value": "Public domain",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "UsageTerms": {
+                  "value": "Public domain",
+                  "source": "commons-desc-page"
+                },
+                "AttributionRequired": {
+                  "value": "false",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "Copyrighted": {
+                  "value": "False",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "Restrictions": {
+                  "value": "",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "License": {
+                  "value": "pd",
+                  "source": "commons-templates",
+                  "hidden": ""
+                }
+              },
+              "mime": "application/pdf"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

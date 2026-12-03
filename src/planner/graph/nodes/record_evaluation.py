@@ -1,4 +1,8 @@
-﻿"""Record evaluation bookend — always best-effort persist (P5.10)."""
+﻿"""Best-effort evaluation persist (P5.10).
+
+Called by ``PlannerService.generate`` once per generation. It is not a graph node:
+a graph-level call would write a second row on the success path.
+"""
 
 from __future__ import annotations
 

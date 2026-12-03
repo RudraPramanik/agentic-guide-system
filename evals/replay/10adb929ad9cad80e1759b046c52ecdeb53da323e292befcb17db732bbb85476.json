@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling: Cultural & Natural Explorations\",\n      \"narrative\": \"A full day in Darjeeling immerses you in a mix of panoramic viewpoints, historic museums, tranquil parks, and meaningful memorials, showcasing the region’s rich heritage and stunning landscapes.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1404,
+    "completion_tokens": 1743,
+    "total_tokens": 3147
+  },
+  "retry_count": 0
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "goa-008",
+  "destination": "Goa",
+  "raw_input": "2 days Goa forts hours unknown",
+  "case_type": "unknown_opening_hours",
+  "labels": [
+    "goa",
+    "hours"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  }
+}

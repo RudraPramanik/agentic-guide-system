@@ -1,0 +1,32 @@
+{
+  "provider": "opentripmap",
+  "recorded": "2026-11-26",
+  "note": "live GET, key not stored",
+  "samples": [
+    {
+      "xid": "N2084522608",
+      "preview_source": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Darjeeling_railway_station_02.jpg/400px-Darjeeling_railway_station_02.jpg",
+      "attribution": "OpenTripMap"
+    },
+    {
+      "xid": "W348921854",
+      "preview_source": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Darjeeling_railway_station_02.jpg/400px-Darjeeling_railway_station_02.jpg",
+      "attribution": "OpenTripMap"
+    },
+    {
+      "xid": "W350297468",
+      "preview_source": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Darjeeling_Botanical_Garden.jpg/400px-Darjeeling_Botanical_Garden.jpg",
+      "attribution": "OpenTripMap"
+    },
+    {
+      "xid": "Q463874",
+      "preview_source": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Darjeeling_Himalayan_Railway_Diesel_Locomotive.jpg/400px-Darjeeling_Himalayan_Railway_Diesel_Locomotive.jpg",
+      "attribution": "OpenTripMap"
+    },
+    {
+      "xid": "N4048657704",
+      "preview_source": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Detail_of_Gate_of_Bhutia_Busty_Monastery_-_Darjeeling_-_West_Bengal_-_India_%2812407247294%29.jpg/400px-Detail_of_Gate_of_Bhutia_Busty_Monastery_-_Darjeeling_-_West_Bengal_-_India_%2812407247294%29.jpg",
+      "attribution": "OpenTripMap"
+    }
+  ]
+}

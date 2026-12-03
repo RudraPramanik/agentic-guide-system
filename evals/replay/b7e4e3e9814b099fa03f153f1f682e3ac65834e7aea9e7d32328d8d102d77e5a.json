@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Cultural Immersion & Scenic Views\",\n      \"narrative\": \"A day of cultural immersion and scenic variety, moving from elevated viewpoints to museum halls, bustling food stalls, and tranquil parks, showcasing the layered character of Darjeeling.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Viewpoints & Heritage Trail\",\n      \"narrative\": \"An itinerary blending mountaintop panoramas with heritage sites, starting with iconic viewpoints and continuing through memorials, institutes, and markets that honor the region’s history and natural beauty.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Landmarks & Leisure\",\n      \"narrative\": \"A relaxed exploration of Darjeeling’s symbolic landmarks, offering photo-worthy moments and a gentle pace through key attractions that capture the essence of the region.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2864,
+    "completion_tokens": 2276,
+    "total_tokens": 5140
+  },
+  "retry_count": 0
+}

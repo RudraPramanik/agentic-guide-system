@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "finish_plan",
+      "arguments_json": "{\"plan_id\":\"TripPlan_Darjeeling_3days\",\"summary\":\"3 days itinerary for Darjeeling focusing on Batasia Loop and other key attractions. Includes transport, accommodation, and daily schedule.\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 535,
+    "completion_tokens": 82,
+    "total_tokens": 617
+  },
+  "retry_count": 0
+}

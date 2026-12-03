@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "goa-010",
+  "destination": "Goa",
+  "raw_input": "Goa vs Panaji naming prefer Goa destination",
+  "case_type": "ambiguous_name",
+  "labels": [
+    "goa",
+    "ambiguous"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 2,
+    "max_tool_calls": 12
+  }
+}

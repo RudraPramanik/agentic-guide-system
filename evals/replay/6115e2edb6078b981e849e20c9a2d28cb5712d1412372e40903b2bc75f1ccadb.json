@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Cultural Explorations\",\n      \"narrative\": \"Begin your journey at the Deshbandu Museum, immersing yourself in local history, then head to the Himalayan Mountaineering Institute for inspiring exhibits on mountaineering legacy, before concluding at the iconic Gandhi statue surrounded by serene surroundings.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Offbeat Valleys and Sacred Lakes\",\n      \"narrative\": \"Venture to the tranquil Yuksom village, explore the pristine Khecheopalri Lake Viewpoint, discover artistic expressions at the Sculpture Shed, and unwind amidst the natural beauty of Kunchenjunga Waterfall.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1711,
+    "completion_tokens": 2735,
+    "total_tokens": 4446
+  },
+  "retry_count": 0
+}

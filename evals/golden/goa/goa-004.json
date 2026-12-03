@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "id": "goa-004",
+  "destination": "Goa",
+  "raw_input": "1 day try north and south Goa extremes should stay feasible",
+  "case_type": "over_travel_budget",
+  "labels": [
+    "goa",
+    "budget"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 1,
+    "max_tool_calls": 12
+  }
+}

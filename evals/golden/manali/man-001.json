@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "id": "man-001",
+  "destination": "Manali",
+  "raw_input": "4 days Hadimba Old Manali relaxed pace",
+  "case_type": "multi_day",
+  "labels": [
+    "manali",
+    "multi-day"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 4,
+    "max_tool_calls": 14,
+    "readiness_score_min": 0.2
+  },
+  "must_include_places": [
+    "Hadimba"
+  ]
+}

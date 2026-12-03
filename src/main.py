@@ -9,9 +9,12 @@ from fastapi.responses import JSONResponse
 from src.config import get_settings
 from src.core.database.session import dispose_engine, ping_db
 from src.core.exceptions import WandrError
+from src.core.llm.client import check_free_route_ids, log_fallback_configuration
 from src.core.observability.logging import configure_logging, get_logger
 from src.core.observability.tracing import flush_tracer
+from src.core.posture import enforce_posture
 from src.core.responses import ApiResponse, ErrorResponse
+from src.evaluation.cost_cap import log_configuration_fault
 
 log = get_logger()
 
@@ -21,6 +24,10 @@ async def lifespan(app: FastAPI):
     configure_logging()
     settings = get_settings()
     log.info("wandr.startup", env=settings.ENVIRONMENT, version=settings.APP_VERSION)
+    enforce_posture(settings, log)
+    log_configuration_fault(settings, log)
+    await check_free_route_ids(settings, log)
+    log_fallback_configuration(settings, log)
 
     try:
         await ping_db()
@@ -124,12 +131,14 @@ def create_app() -> FastAPI:
     # ── Routers — registered here as phases complete ──
     from src.auth.router import router as auth_router
     from src.destinations.router import router as destinations_router
+    from src.location_intelligence.router import router as locations_router
     from src.places.router import router as places_router
     from src.planner.router import router as planner_router
     from src.trips.router import router as trips_router
 
     app.include_router(auth_router)
     app.include_router(destinations_router)
+    app.include_router(locations_router)
     app.include_router(places_router)
     app.include_router(planner_router)
     app.include_router(trips_router)

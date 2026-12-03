@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Day 1: Darjeeling Cultural & Natural Tour\",\n      \"narrative\": \"The day begins at Gombu Rock, followed by visits to Deshbandu Museum and the Natural history museum. After sampling local flavors at Street Food Stalls, relax at Nightingale Park before concluding at the Druk museum.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1988,
+    "completion_tokens": 2029,
+    "total_tokens": 4017
+  },
+  "retry_count": 0
+}

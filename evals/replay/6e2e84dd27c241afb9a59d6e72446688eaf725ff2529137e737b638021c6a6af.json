@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Peaks & Heritage\", \"narrative\": \"Features a high-altitude viewpoint with Himalayan peak vistas, a historic mountaineering institute, a cultural rock landmark, and a bustling local thoroughfare, all rich with photography and cultural immersion.\"}, {\"day\": 2, \"title\": \"Darjeeling Vistas & Local Charms\", \"narrative\": \"Showcases a heritage hotel with city and tea garden views, a distinctive cultural rock formation, and a whimsical regional sign, set within scenic landscapes ideal for photography and leisurely exploration.\"}]}",
+  "usage": {
+    "prompt_tokens": 1716,
+    "completion_tokens": 3208,
+    "total_tokens": 4924
+  },
+  "retry_count": 0
+}

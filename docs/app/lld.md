@@ -2,6 +2,7 @@
 
 > Every design decision is named explicitly. Patterns are introduced at the step that needs them.
 > Full pattern inventory also lives in [`docs/blueprint_final.md`](../blueprint_final.md#lld-pattern-reference).
+> Architecture overview (incl. v8.3 flag dual-path): [`docs/app/system.md`](system.md). As-built: [`docs/context.md`](../context.md).
 
 ## Guiding Principles
 
@@ -270,11 +271,22 @@ Connection verification: `python scripts/test_db_conn.py` (requires `docker comp
 | **Tool Registry** | `planner/tools/registry.py` | Shipped (P5) |
 | **Phase-Gated Tool Loop** | `agent` ↔ `tool_executor` | Shipped (P5.9–5.11) |
 | **Bounded ReAct** | `tool_loop_count` ceiling | Shipped (P5) |
-| **Bookend Nodes** | `parse_preferences`, `write_narrative`, `record_evaluation` | Shipped (P5.8–5.10) |
+| **Bookend Nodes** | `parse_preferences`, `write_narrative` (evaluation is written by `PlannerService.generate`, not a graph node) | Shipped (P5.8–5.10) |
 | **State Machine** | `TravelState` through LangGraph | Shipped (P5.6+) |
 | **Builder** | `build_planner_graph` / `get_compiled_graph` | Shipped (P5.11) |
 | **Chain of Responsibility** | Middleware stack, validator rules | Shipped (0.10+, P4) |
 | **SSE + Unit of Work** | `planner/router` → persist via `trips/service.save_from_state` | Shipped (P6.2–6.3) |
+
+### v8.3 patterns (additive)
+
+| Pattern | Location | Status / notes |
+|---------|----------|----------------|
+| **Flag dual-path / kill-switch** | `get_settings()` flags; tools inject `v2_enabled` | Shipped code; **defaults false**. Legacy path when off. Do not advance flags without Slice 8 / rollout. |
+| **Structured ValidationFinding** | `travel_engine/findings.py` | Shipped. Shadow by default (`VALIDATOR_V2_ENFORCE=false`). Critical findings never overridden by judge/agent. |
+| **Run status ownership** | `planner/runs/` | Shipped behind `RUN_TRACKING_ENABLED`. Only run service assigns status; LLM cannot. |
+| **Sibling media / stays reads** | `geo/media/`, places/trips sibling routes | Shipped behind lodging/media flags. Not folded into `PlaceOut`. Stays are not stops. **Outside** generate. |
+| **Offline judge vs request path** | `evaluation/judge/`, `scripts/run_evals.py` | Judge is harness-only (`EVALUATION_JUDGE_ENABLED` default false). Never gates generate. |
+| **Optional reasoning layer** | `planner/reasoning/` | Code real; `REASONING_LAYER_ENABLED` default false; **ADR-013 stay off** — not the default planner architecture. |
 
 ## Resilience Contract (summary)
 
@@ -302,14 +314,15 @@ See `AGENT.md` and blueprint for per-service timeout/retry values.
 
 ## Evaluation Rule
 
-`evaluation/` records **every** generation and **every** edit — including partial failures. Never skip.
+`evaluation/` records **every** generation and **every** edit — including partial failures. Never skip. Offline judge samples (when flagged) do not replace deterministic scorers and do not run on the request path.
 
 ## Constants Placement
 
 | What | Where |
 |------|-------|
-| Env vars / tunables | `src/config.py` |
-| Travel domain rules | `src/travel_engine/travel_rules.py` |
+| Env vars / tunables (incl. v8 kill-switches) | `src/config.py` |
+| Travel domain rules / V2 thresholds | `src/travel_engine/travel_rules.py` |
+| Finding codes | `src/travel_engine/findings.py` (stable registry) |
 | Tool names, phase maps | `src/planner/tools/registry.py` |
 
-No magic strings, numbers, or URLs elsewhere.
+No magic strings, numbers, or URLs elsewhere. Architecture shape: `docs/app/system.md`. As-built checkpoint: `docs/context.md`.

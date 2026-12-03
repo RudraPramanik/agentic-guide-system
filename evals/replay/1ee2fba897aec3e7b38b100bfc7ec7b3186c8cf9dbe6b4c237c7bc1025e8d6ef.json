@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Landmarks and Nature\",\n      \"narrative\": \"Begin the day at historic viewpoints and explore a natural history museum and a peaceful park, experiencing the blend of cultural and natural attractions that Darjeeling offers.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Cultural and Scenic Highlights\",\n      \"narrative\": \"Visit a historic hotel with panoramic city views and a war memorial nestled in a scenic loop, enjoying breathtaking vistas and cultural significance.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Sunrise Views and Botanical Wonders\",\n      \"narrative\": \"Start early for elevated sunrise views and conclude with a visit to a local botanical attraction, capturing the natural beauty and adventure of the region.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2007,
+    "completion_tokens": 2456,
+    "total_tokens": 4463
+  },
+  "retry_count": 0
+}

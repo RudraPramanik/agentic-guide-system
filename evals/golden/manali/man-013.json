@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "man-013",
+  "destination": "Manali",
+  "raw_input": "Manu Temple landmark day from Manali",
+  "case_type": "landmark_vs_city",
+  "labels": [
+    "manali",
+    "landmark"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 1,
+    "max_tool_calls": 10
+  },
+  "must_include_places": [
+    "Manu Temple"
+  ]
+}

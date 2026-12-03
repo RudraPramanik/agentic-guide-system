@@ -161,10 +161,53 @@ OSRM: use `src/geo/osrm.py` → `get_route()` (never call OSRM HTTP outside `geo
 ## I want to run golden evals (accuracy / regression)
 
 1. Offline harness: `python scripts/run_evals.py --destination darjeeling`  
-2. Writes `evals/runs/<ts>-<sha>.json`; diffs `evals/baselines/darjeeling.json`  
-3. `--update-baseline` only when intentionally freezing a new gate  
-4. Pass_rate / case reasons live in those JSON files + CLI — **not** inside Langfuse (unless a future change wires Datasets)  
-5. Live path needs `LLM_API_KEY` + indexed destination; fixtures-only works without LLM  
+2. PR / CI gate: `python scripts/run_evals.py --destination darjeeling --replay` (no live provider)  
+3. Writes `evals/runs/<ts>-<sha>.json`; diffs baselines under `evals/baselines/`  
+4. `--update-baseline` only when intentionally freezing a new gate  
+5. Pass_rate / case reasons live in those JSON files + CLI — **not** inside Langfuse  
+6. Live path needs `LLM_API_KEY` + indexed destination; replay uses fixtures  
+7. Offline judge sample (after scoring) respects `EVALUATION_JUDGE_ENABLED` (default false → `skipped`); judge never gates the request path  
+
+**Still stub:** evaluation HTTP — do not invent list/detail evaluation APIs.
+
+---
+
+## I want to understand or toggle a v8 kill-switch flag
+
+1. Flags live only on `Settings` in `src/config.py` — read via `get_settings()`  
+2. Document / default in `.env.example` (defaults are **false** for V2 / guidebook / judge / reasoning)  
+3. Dual path: flag off → legacy behavior; flag on → V2 path  
+4. Do **not** enable production flags without Slice 8 / rollout notes (`docs/v8.2/`, `docs/context.md`)  
+5. Key names: `RUN_TRACKING_ENABLED`, `LOCATION_V2_ENABLED`, `TRAVEL_ENGINE_V2_ENABLED`, `VALIDATOR_V2_ENFORCE`, `READINESS_V2_ENABLED`, `CANONICAL_TRIP_V2_ENABLED`, `REASONING_LAYER_ENABLED`, `LODGING_V1_ENABLED`, `MEDIA_ENRICH_ENABLED`, `EVALUATION_JUDGE_ENABLED`  
+
+---
+
+## I want to poll planner run status
+
+1. Requires `RUN_TRACKING_ENABLED=true` for new writes; `run_id` appears on SSE frames when on  
+2. Poll `GET /api/v1/planner/runs/{run_id}` (`ApiResponse`) — ownership/session rules in `docs/FE_guide.md`  
+3. Status transitions are code-owned (`planner/runs/`); LLM never sets status  
+4. No cancel route  
+
+---
+
+## I want to call locations HTTP
+
+1. Only when `LOCATION_V2_ENABLED=true`; otherwise routes return **404** (do not call Nominatim from FE expecting them)  
+2. `POST /api/v1/locations/search|resolve|search-area` — DTOs in `docs/FE_guide.md`  
+3. Does **not** upsert destinations; rate limit shares destinations search budget  
+4. Library code: `src/location_intelligence/`  
+
+---
+
+## I want suggested stays or stop photos (Slice 9)
+
+1. **After** the trip exists — never from inside `POST /planner/generate`  
+2. Stays: `GET /api/v1/trips/{id}/stays` when `LODGING_V1_ENABLED`; confirm base via `POST …/stays/{place_id}/base`  
+3. Suggestions are lodging places, **not** route stops; price/availability stay `unknown`  
+4. Media: `GET /api/v1/places/{id}/media` and `GET /api/v1/trips/{id}/media` when `MEDIA_ENRICH_ENABLED`  
+5. Facade: `src/geo/media/`; attribution required or do not show; not a field on `PlaceOut`  
+6. Wire details: `docs/FE_guide.md`; ADRs under `docs/v8.2/adr/`  
 
 ---
 
@@ -199,7 +242,9 @@ python scripts/run_evals.py --destination darjeeling
 uvicorn src.main:app --reload
 ```
 
-Focused packages: `python -m pytest tests/geo tests/destinations tests/places tests/scripts tests/search tests/travel_engine tests/planner tests/trips tests/evaluation tests/core -v`.
+Focused packages: `python -m pytest tests/geo tests/destinations tests/places tests/scripts tests/search tests/travel_engine tests/planner tests/trips tests/evaluation tests/location_intelligence tests/architecture tests/core -v`.
+
+Replay gate example: `python scripts/run_evals.py --destination darjeeling --replay`.
 
 DB URL uses port **5433** locally — see `docs/context.md`.
 

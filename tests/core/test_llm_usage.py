@@ -135,7 +135,21 @@ def test_merge_token_usage_sums() -> None:
         "prompt_tokens": 5,
         "completion_tokens": 7,
         "total_tokens": 12,
+        "call_count": 1,
     }
+
+
+def test_merge_token_usage_counts_calls_across_merges() -> None:
+    first = merge_token_usage(None, LLMUsage(1, 1, 2))
+    second = merge_token_usage(first, LLMUsage(2, 2, 4))
+    third = merge_token_usage(second, LLMUsage())
+    assert third["call_count"] == 3
+    assert third["total_tokens"] == 6
+
+
+def test_merge_token_usage_call_count_defaults_to_zero_when_absent() -> None:
+    legacy = {"prompt_tokens": 1, "completion_tokens": 2, "total_tokens": 3}
+    assert merge_token_usage(legacy, LLMUsage(0, 0, 0))["call_count"] == 1
 
 
 @pytest.mark.asyncio
@@ -145,6 +159,7 @@ async def test_chat_with_tools_empty_api_key_still_raises() -> None:
             LLM_API_KEY="",
             LLM_MODEL="m",
             LLM_API_BASE="",
+            LLM_FALLBACK_MODELS=[],
             LLM_TIMEOUT_SECONDS=5,
             LLM_MAX_RETRIES=2,
         )

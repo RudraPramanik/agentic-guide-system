@@ -20,6 +20,8 @@ class Place(Base, UUIDMixin, TimestampMixin, SoftDeleteMixin):
     tags: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
     enriched_tags: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Null = unresolved; [] = resolved empty; list of PlaceMedia dicts when credited.
+    media: Mapped[list | None] = mapped_column(JSONB, nullable=True)
 
     # PostGIS POINT — SRID 4326 = WGS84 (standard GPS coordinates)
     location: Mapped[Any] = mapped_column(

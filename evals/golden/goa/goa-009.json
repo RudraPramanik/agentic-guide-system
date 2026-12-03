@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "id": "goa-009",
+  "destination": "Goa",
+  "raw_input": "4 days North Goa Calangute hub",
+  "case_type": "multi_day",
+  "labels": [
+    "goa",
+    "multi-day"
+  ],
+  "quarantined": false,
+  "assertions": {
+    "validation_passed": true,
+    "max_days": 4,
+    "max_tool_calls": 14
+  },
+  "must_include_places": [
+    "Calangute"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Cultural & Natural Highlights\", \"narrative\": \"A full day exploring Darjeeling's renowned viewpoints, historic museums, and lively street food stalls, moving through scenic routes and cultural landmarks.\"}, {\"day\": 2, \"title\": \"Darjeeling Panoramas & Heritage\", \"narrative\": \"A morning of sweeping hilltop vistas and a visit to a historic hotel overlooking the city and tea estates.\"}]}",
+  "usage": {
+    "prompt_tokens": 1836,
+    "completion_tokens": 1487,
+    "total_tokens": 3323
+  },
+  "retry_count": 0
+}

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Cultural & Natural Explorations\", \"narrative\": \"A day exploring Darjeeling’s cultural landmarks and natural vistas, including the War Memorial at Batasia Loop, the Deshbandu Museum, and the Himalayan Mountaineering Institute, each offering unique insights into the region’s history and scenery.\"}]}",
+  "usage": {
+    "prompt_tokens": 797,
+    "completion_tokens": 1615,
+    "total_tokens": 2412
+  },
+  "retry_count": 0
+}

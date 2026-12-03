@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Viewpoints & Heritage\",\n      \"narrative\": \"Begin your day with scenic overlooks of the tea-covered hills and colonial landmarks, moving from a historic hotel viewpoint to a celebrated rock face and mountaineering museum, before ending at a whimsical local sign that captures the region's spirit.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Tiger Hill & Local Charms\",\n      \"narrative\": \"Start with a sunrise ascent to a renowned Himalayan viewpoint, then descend to explore a nearby natural and cultural attraction that highlights the area's unique heritage and landscapes.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Skylakes, Peaks & Waterfalls\",\n      \"narrative\": \"Spend the day moving from a high-altitude skywalk with sweeping mountain views, to a tranquil lakeside overlook, a historic monument, and a cascading waterfall, each offering a different facet of the region's breathtaking beauty.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2056,
+    "completion_tokens": 2255,
+    "total_tokens": 4311
+  },
+  "retry_count": 0
+}

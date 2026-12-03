@@ -1,0 +1,120 @@
+{
+  "request": {
+    "action": "query",
+    "format": "json",
+    "prop": "imageinfo",
+    "iiprop": "url|extmetadata|mime|size",
+    "titles": "File:Asad_gate.jpg"
+  },
+  "status": 200,
+  "response": {
+    "batchcomplete": "",
+    "query": {
+      "normalized": [
+        {
+          "from": "File:Asad_gate.jpg",
+          "to": "File:Asad gate.jpg"
+        }
+      ],
+      "pages": {
+        "8644795": {
+          "pageid": 8644795,
+          "ns": 6,
+          "title": "File:Asad gate.jpg",
+          "imagerepository": "local",
+          "imageinfo": [
+            {
+              "size": 669972,
+              "width": 2048,
+              "height": 1536,
+              "url": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Asad_gate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+              "descriptionurl": "https://commons.wikimedia.org/wiki/File:Asad_gate.jpg",
+              "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/8644795",
+              "extmetadata": {
+                "DateTime": {
+                  "value": "2009-12-01 10:01:50",
+                  "source": "mediawiki-metadata",
+                  "hidden": ""
+                },
+                "ObjectName": {
+                  "value": "Asad gate",
+                  "source": "mediawiki-metadata"
+                },
+                "CommonsMetadataExtension": {
+                  "value": 1.2,
+                  "source": "extension",
+                  "hidden": ""
+                },
+                "Categories": {
+                  "value": "GFDL|License migration redundant|Asad Gate|Self-published work|July 2009 in Dhaka|FoP-Bangladesh",
+                  "source": "commons-categories",
+                  "hidden": ""
+                },
+                "Assessments": {
+                  "value": "",
+                  "source": "commons-categories",
+                  "hidden": ""
+                },
+                "ImageDescription": {
+                  "value": "আসাদ গেটের ছবি, নিজের তোলা",
+                  "source": "commons-desc-page"
+                },
+                "DateTimeOriginal": {
+                  "value": "18 July 2009 (original upload date)",
+                  "source": "commons-desc-page"
+                },
+                "Credit": {
+                  "value": "<bdi lang=\"en\" dir=\"ltr\">Transferred from <span class=\"plainlinks\"><a class=\"external text\" data-mw-original-href=\"//bn.wikipedia.org\" href=\"https://bn.wikipedia.org\">bn.wikipedia</a></span> to Commons.</bdi>; transfer was stated to be made by <a href=\"//commons.wikimedia.org/wiki/User:Wikitanvir\" title=\"User:Wikitanvir\">Tanvir Rahman</a>.",
+                  "source": "commons-desc-page"
+                },
+                "Artist": {
+                  "value": "<a href=\"https://en.wikipedia.org/wiki/bn:User:%E0%A6%86%E0%A6%B2%E0%A7%80_%E0%A6%B9%E0%A6%BE%E0%A6%AF%E0%A6%BC%E0%A6%A6%E0%A6%BE%E0%A6%B0_%E0%A6%96%E0%A6%BE%E0%A6%A8\" class=\"extiw\" title=\"w:bn:User:আলী হায়দার খান\">আলী হায়দার খান</a> at <a href=\"https://en.wikipedia.org/wiki/bn:\" class=\"extiw\" title=\"w:bn:\">Bangla Wikipedia</a>",
+                  "source": "commons-desc-page"
+                },
+                "LicenseShortName": {
+                  "value": "CC BY-SA 3.0",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "UsageTerms": {
+                  "value": "Creative Commons Attribution-Share Alike 3.0",
+                  "source": "commons-desc-page"
+                },
+                "AttributionRequired": {
+                  "value": "true",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "Attribution": {
+                  "value": "<a href=\"https://en.wikipedia.org/wiki/bn:User:%E0%A6%86%E0%A6%B2%E0%A7%80_%E0%A6%B9%E0%A6%BE%E0%A6%AF%E0%A6%BC%E0%A6%A6%E0%A6%BE%E0%A6%B0_%E0%A6%96%E0%A6%BE%E0%A6%A8\" class=\"extiw\" title=\"w:bn:User:আলী হায়দার খান\">আলী হায়দার খান</a> at <a href=\"https://en.wikipedia.org/wiki/bn:\" class=\"extiw\" title=\"w:bn:\">Bangla Wikipedia</a>",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "LicenseUrl": {
+                  "value": "https://creativecommons.org/licenses/by-sa/3.0",
+                  "source": "commons-desc-page"
+                },
+                "Copyrighted": {
+                  "value": "True",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "Restrictions": {
+                  "value": "",
+                  "source": "commons-desc-page",
+                  "hidden": ""
+                },
+                "License": {
+                  "value": "cc-by-sa-3.0",
+                  "source": "commons-templates",
+                  "hidden": ""
+                }
+              },
+              "mime": "image/jpeg"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

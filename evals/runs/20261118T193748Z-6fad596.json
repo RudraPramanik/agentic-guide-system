@@ -1,0 +1,63 @@
+{
+  "destination": "kalimpong",
+  "timestamp": "20261118T193748Z",
+  "git_sha": "6fad596",
+  "case_set_hash": "5a122d094592",
+  "pass_rate": 1.0,
+  "cases": [
+    {
+      "id": "kal-001",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "kal-002",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "kal-003",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    },
+    {
+      "id": "kal-004",
+      "passed": true,
+      "reasons": [],
+      "mode": "fixture",
+      "quarantined": false,
+      "duplicate_stop_count": 0
+    }
+  ],
+  "quarantined_cases": [],
+  "judge": [
+    {
+      "id": "kal-001",
+      "status": "skipped"
+    }
+  ],
+  "metrics": {
+    "duplicate_stop_count": 0
+  },
+  "suite_inventory": {
+    "non_quarantined_count": 44,
+    "destination_count": 4,
+    "destinations": [
+      "Darjeeling",
+      "Goa",
+      "Kalimpong",
+      "Manali"
+    ],
+    "composition_gaps": {},
+    "suite_undersized": false
+  }
+}

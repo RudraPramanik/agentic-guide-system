@@ -36,15 +36,25 @@ Planner cache helpers MUST compute the locked MVP key:
 
 where `normalized_raw_input` is `PlanRequest.raw_input` with strip + collapsed internal whitespace, and `days_or_0` is `PlanRequest.days` if set else `0`. TTL MUST come from `PLANNER_CACHE_TTL_SECONDS`.
 
-Cached values MUST be a JSON-serializable subset of final `TravelState` sufficient for SSE display and `TripService.save_from_state`, including at least `schedule` (with `leg_polyline`/`day_polyline`), `itinerary`, preference fields (`interests`, `budget`, `include_offbeat`, `include_trekking`, `days`), `destination_id`, and completion flags (`plan_complete`, `abort_triggered`). Preference-semantic keys (`interests`/`budget` after parse) MUST NOT be used as the primary key in P6.
+When `REASONING_LAYER_ENABLED` is false, the hashed material MUST be that formula, plus the location suffix this helper already appends when the suffix is non-empty. No reasoning suffix is added. When `REASONING_LAYER_ENABLED` is true, the hashed material MUST add `:reasoning-v1` after that same base, so a reasoned trip does not share a cache entry with a flag-off trip. Shadow sampling MUST NOT add this suffix, because the saved and cached itinerary is the control itinerary.
+
+Cached values MUST be a JSON-serializable subset of final `TravelState` sufficient for SSE display and `TripService.save_from_state`, including at least `schedule` (with `leg_polyline`/`day_polyline`), `itinerary`, preference fields (`interests`, `budget`, `include_offbeat`, `include_trekking`, `days`), `destination_id`, and completion flags (`plan_complete`, `abort_triggered`). Preference-semantic keys (`interests`/`budget` after parse) MUST NOT be used as the primary key in P6. The cache subset MUST NOT be required to store reasoning trace entries.
 
 #### Scenario: Key includes rounded base coords and normalized raw_input
-- **WHEN** two PlanRequests differ only by whitespace in `raw_input` or base coords within the same 0.001° rounding bucket
+- **WHEN** two PlanRequests differ only by whitespace in `raw_input` or base coords within the same 0.001° rounding bucket, and `REASONING_LAYER_ENABLED` is false
 - **THEN** they resolve to the same cache key
 
 #### Scenario: Different days produce different keys
-- **WHEN** two otherwise identical requests differ in `days` (including None vs a set value)
+- **WHEN** two otherwise identical requests differ in `days` (including None vs a set value), and `REASONING_LAYER_ENABLED` is false
 - **THEN** they resolve to different cache keys
+
+#### Scenario: Flag off matches the key without a reasoning suffix
+- **WHEN** `REASONING_LAYER_ENABLED` is false and no location suffix is present
+- **THEN** the cache key equals the hash of the locked MVP formula with no `:reasoning-v1` segment
+
+#### Scenario: Flag on does not reuse the flag-off entry
+- **WHEN** the same destination, text, days, and base are cached once with `REASONING_LAYER_ENABLED` false and once with it true
+- **THEN** the two cache keys differ
 
 ### Requirement: Cache hit skips tool loop but still persists a new trip
 `maybe_get_cached_state` MUST return the deserialized state subset on hit, or `None` on miss/backend error. `_replay_cached(cached_state, on_event)` MUST emit SSE progress toward a terminal `itinerary_done` **without** emitting `tool_started` / `tool_done`, and MUST return a final-state dict shaped for `save_from_state`.
@@ -58,3 +68,28 @@ On a successful **fresh** generation (`plan_complete` and not `abort_triggered` 
 #### Scenario: Redis unavailable still generates fresh
 - **WHEN** Redis is configured but get/set raise
 - **THEN** generate proceeds as a cache miss / without failing the request
+
+### Requirement: Cache entries are isolated by itinerary-affecting flag state
+The planner cache key MUST include a fingerprint of the itinerary-affecting flags that are enabled for the request among at least: travel-engine V2, validator enforce, readiness V2, and canonical trip V2. When none of those fingerprint flags is enabled, the hashed material for that fingerprint MUST be empty so the key equals the pre-fingerprint key for the same request, location suffix, and reasoning suffix — existing cache entries stay valid. When one or more fingerprint flags is enabled, the material MUST differ from the all-off material and MUST differ between different enabled sets. A result produced with a fingerprint flag on MUST NOT be served to a request made with that flag off, and the reverse MUST also hold. The existing location suffix and reasoning suffix behavior MUST NOT change: location V2 and the reasoning layer keep their current suffixes and MUST NOT be folded into the new fingerprint.
+
+The set of itinerary-affecting flags in the fingerprint MUST be declared explicitly. Every boolean settings field whose name ends in `_ENABLED` or `_ENFORCE` MUST be either in that affecting set, covered by an existing dedicated suffix (location or reasoning), or listed on an explicit non-affecting exemption list with a stated reason. A guard MUST fail when such a setting is undeclared.
+
+#### Scenario: All fingerprint flags off keeps the legacy key
+- **WHEN** every flag in the fingerprint set is false
+- **THEN** the cache key equals the key computed before this requirement for the same request, location suffix, and reasoning suffix
+
+#### Scenario: Flag-on result is not served after the flag is turned off
+- **WHEN** a request was served and cached with travel-engine V2 on and the same request is then made with that flag off
+- **THEN** the second request misses the cache and runs the flag-off path
+
+#### Scenario: Different flag sets do not share an entry
+- **WHEN** two requests differ only in which fingerprint flags are enabled
+- **THEN** their cache keys differ
+
+#### Scenario: Undeclared flag fails the guard
+- **WHEN** a new boolean enable or enforce setting is added without being declared affecting, covered by a dedicated suffix, or exempt
+- **THEN** the guard test fails
+
+#### Scenario: Location and reasoning suffixes stay separate
+- **WHEN** location V2 or the reasoning layer is enabled and all fingerprint flags are false
+- **THEN** the key still uses only the existing location and/or reasoning suffixes and adds no fingerprint segment

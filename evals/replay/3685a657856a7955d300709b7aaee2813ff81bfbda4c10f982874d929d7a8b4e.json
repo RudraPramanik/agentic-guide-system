@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Cultural & Natural Exploration\", \"narrative\": \"Day 1 winds through Darjeeling’s rich heritage, starting with museum visits showcasing local history and mountaineering legacy, followed by a leisurely walk through a serene park, and concluding with flavors from street food stalls. Each stop offers a glimpse into the region’s cultural tapestry and natural beauty.\"}]}",
+  "usage": {
+    "prompt_tokens": 1336,
+    "completion_tokens": 1411,
+    "total_tokens": 2747
+  },
+  "retry_count": 0
+}

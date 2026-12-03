@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Old Hotel, Rock, Institute, and Market\",\n      \"narrative\": \"Start at an old hotel overlooking the city and tea gardens, then explore Tenzing Rock’s panoramic views, the Himalayan Mountaineering Institute’s exhibits, and The Mall Market’s cultural and natural stalls.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Tiger Hill and War Memorial\",\n      \"narrative\": \"Visit Tiger Hill for elevated vistas, then pay respects at the War Memorial within Batasia Loop, surrounded by cultural and natural landscapes.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Skywalk, Lake, and Sculpture\",\n      \"narrative\": \"Walk the Kanchendzonga skywalk for mountain views, visit Khecheopalri Lake Viewpoint’s serene waters, and explore the Sculpture Shed’s artistic displays.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2103,
+    "completion_tokens": 2845,
+    "total_tokens": 4948
+  },
+  "retry_count": 0
+}

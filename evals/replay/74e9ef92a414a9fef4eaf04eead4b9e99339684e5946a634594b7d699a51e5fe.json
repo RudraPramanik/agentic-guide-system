@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Yuksom & Natural Highlights\", \"narrative\": \"The first day introduces you to the region’s iconic viewpoints and tranquil natural sites. Walk through landscapes that blend cultural significance with breathtaking geography, visiting locations that have long been cherished by locals and travelers alike. The experience is defined by serene environments and the gentle rhythm of mountain life.\"}, {\"day\": 2, \"title\": \"Cultural Institutions & Historical Landmarks\", \"narrative\": \"The second day centers on museums, institutes, and memorials that preserve and celebrate the area’s rich heritage. From mountaineering history to revered figures, each stop offers insight into the people and events that shaped the region. The journey combines educational reflection with the surrounding natural beauty of the Himalayas.\"}]}",
+  "usage": {
+    "prompt_tokens": 2091,
+    "completion_tokens": 2572,
+    "total_tokens": 4663
+  },
+  "retry_count": 0
+}

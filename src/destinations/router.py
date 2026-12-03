@@ -17,7 +17,9 @@ from src.destinations.schemas import (
     DestinationResolveOut,
     PrepareIn,
 )
+from src.destinations.media_service import DestinationMediaService
 from src.destinations.service import DestinationService
+from src.trips.schemas import DestinationMediaOut
 
 router = APIRouter(prefix="/api/v1/destinations", tags=["destinations"])
 
@@ -46,9 +48,25 @@ async def resolve_destination(
 async def get_destination_readiness(
     destination_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
+    days: int = Query(default=1, ge=1, le=30),
 ) -> ApiResponse[DestinationReadinessOut]:
-    """Readiness score for a destination (pure compute_readiness via service)."""
-    return ApiResponse(data=await DestinationService(db).get_readiness(destination_id))
+    """Readiness score. Optional days defaults to 1. Response fields are unchanged."""
+    return ApiResponse(
+        data=await DestinationService(db).get_readiness(destination_id, days=days)
+    )
+
+
+@router.get("/{destination_id}/media")
+async def get_destination_media(
+    destination_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[DestinationMediaOut]:
+    """One credited photo of the destination's city or area (public, optional, fail-soft).
+
+    Empty `items` is a normal answer: no photo, media disabled, or not resolved yet.
+    A `pexels` source is a stock photo. Never on the generate path.
+    """
+    return ApiResponse(data=await DestinationMediaService(db).get(destination_id))
 
 
 @router.post("/{destination_id}/prepare")

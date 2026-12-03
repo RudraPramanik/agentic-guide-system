@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Hills & Market Exploration\",\n      \"narrative\": \"Experience sunrise vistas at Tiger Hill, explore Gombu Rock's cultural charm, browse The Mall Market, sample street food at local stalls, relax in Nightingale Park, and stroll along Mall Road.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Batasia Loop & War Memorial\",\n      \"narrative\": \"Pay respects at the War Memorial and enjoy panoramic views from the Batasia Loop.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Skywalks & Waterfall Views\",\n      \"narrative\": \"Take in Himalayan peaks from the Kanchendzonga skywalk, visit Tikjuk Viewpoint, and conclude at Kunchenjunga Waterfall.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2249,
+    "completion_tokens": 2083,
+    "total_tokens": 4332
+  },
+  "retry_count": 0
+}

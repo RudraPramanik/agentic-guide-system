@@ -219,10 +219,18 @@ data: <json>
 | `tool_done` | `{ name: string, ok: boolean, code?: string \| null, ms: number }` |
 | `tool_batch_done` | `{}` (may accompany state internally; FE can show “batch done”) |
 | `itinerary_done` | `{ itinerary?, days?, from_cache?, trip_id?, accommodation_label? }` — `trip_id` added after save |
-| `error` | `{ code: "generation_timeout" \| "graph_recursion_limit" \| string }` |
+| `error` | `{ code: "generation_timeout" \| "graph_recursion_limit" \| "run_in_progress" \| string }` |
 | `clarification_needed` | question / clarification payload (terminal; no trip save) |
 
 Ignore unknown event names (log in dev). Spec catalog may include `tool_started` / `validation_done` even when a given run omits them.
+
+### Run id and idempotency
+
+Optional header `Idempotency-Key` (1–128 characters). When the server flag `RUN_TRACKING_ENABLED` is on, a repeat of the same key for the same owner returns the original run: `itinerary_done` with the saved `trip_id`, or one `error` frame. An in-progress duplicate is `error` / `run_in_progress` and does not start a second generate. There is no cancel route. Disconnect of the stream is what stops an in-flight generate.
+
+While the flag is on, every SSE `data` object includes `run_id`. Event names stay the same. While the flag is off, `run_id` is absent and a second submit can save a second trip.
+
+Poll `GET /api/v1/planner/runs/{run_id}` (`ApiResponse`). Guest cookie `wandr_session` must match the run; a signed-in caller must own it (or match the session when the run is still anonymous). Unknown id is **404**. Wrong owner is **403**. The body is `run_id`, `status`, `failure_code`, `trip_id`, `created_at`, `updated_at`. It omits the idempotency key, input hash, and session id. GET works after the flag is turned off for rows that already exist.
 
 Proxy note (prod): reverse proxy must not buffer this path (see API repo (`guideagent`) `docs/context.md` / production blueprint).
 
@@ -257,20 +265,33 @@ Auth vocabulary: **None** | **Optional** | **Required** (+ ownership notes).
 | GET | `/api/v1/destinations/search?q=` | None | `q` min length 2; rate limit **20/min/IP**; `ApiResponse<DestinationOut[]>`. **Does not scrape Overpass** — a new place may return `place_count=0` |
 | GET | `/api/v1/destinations/resolve?q=` | None | Search-first resolve; `ApiResponse<DestinationResolveOut>`; `kind`: `destination` \| `hubs` \| `ambiguous`. Country/region → hub HITL (do not plan on centroid). Rate limit **20/min/IP**. Additive — search unchanged |
 | GET | `/api/v1/destinations/{id}/readiness` | None | `DestinationReadinessOut` — use `tier` / score / pcts (not a `search_available` field) |
+| GET | `/api/v1/destinations/{id}/media` | None | `ApiResponse<{ area_name: string \| null; items: PlaceMedia[] }>`. Area/city hero photo (Wikimedia by Wikidata id; optional Pexels stock). Unknown id → 404; empty `items` when unresolved, on provider failure/timeout/cooldown, or `MEDIA_ENRICH_ENABLED=false` (never 5xx). Any item with `source="pexels"` MUST be labelled as a stock photo, not the place. Not folded into `DestinationOut`. Resolves lazily on first read (up to `MEDIA_AREA_BUDGET_SECONDS`); later reads are cached. |
 | POST | `/api/v1/destinations/{id}/prepare` | None | Overpass seed kickoff; `ApiResponse<DestinationPrepareOut>`; HTTP **200** `status=ready` if already at planner floor; HTTP **202** `status=preparing` if scrape started/in-flight. Optional body `{ radius_km?: number }` (default 30, max 50). Rate limit **5/min/IP**. Country/region polygons are out of scope (point + radius only). Same-country POI filter applies (tagged cross-border POIs dropped) |
 
 ### `places`
 
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
-| GET | `/api/v1/places?destination_id=` | None | Bare `PaginatedResponse<PlaceOut>`; unknown destination → 404 |
+| GET | `/api/v1/places?destination_id=` | None | Bare `PaginatedResponse<PlaceOut>`; unknown destination → 404. Omits `category=lodging`. No media field on `PlaceOut`. |
 | GET | `/api/v1/places/{id}` | None | `ApiResponse<PlaceOut>` |
+| GET | `/api/v1/places/{id}/media` | None | Slice 9.5. `ApiResponse<PlaceMedia[]>`. Empty when unresolved or `MEDIA_ENRICH_ENABLED=false`. Not folded into `PlaceOut`. |
+
+### `locations` (Slice 3.5 — dark when `LOCATION_V2_ENABLED=false`)
+
+| Method | Path | Auth | Notes |
+|--------|------|------|-------|
+| POST | `/api/v1/locations/search` | None | Body `{ query }` (2–200 chars). `ApiResponse<LocationResolution>`. **HTTP 404** when the flag is off (do not call Nominatim). Does **not** upsert destinations. Rate limit **20/min/IP** (same budget as destinations search). |
+| POST | `/api/v1/locations/resolve` | None | Body `{ query, provider?, provider_id? }`. Without provider id → library auto-resolve (may be `ambiguous`). With provider id → confirms that candidate only (`anchor_not_confirmed` if missing). 404 when flag off. |
+| POST | `/api/v1/locations/search-area` | None | Body `{ anchor, radius_km?, polygon_geojson? }`. Returns `SearchArea`. 422 `oversized_admin` / `invalid_polygon` / `invalid_coordinates`. 404 when flag off. |
+
+**Compose-page contract (3.6):** Home and explore still use `GET /api/v1/destinations/resolve` to obtain `destination_id`. After that id is chosen, `/generate` may show a location panel when search does not 404: candidate list with **type labels**, selected anchor, editable radius only for radius/map-pin strategies, text preview of strategy / radius / `fallback_used` / description. **Anchor ≠ trip base** — never copy anchor lat/lng into `base_lat`/`base_lng`. Omit optional generate fields when search 404s.
 
 ### `planner`
 
 | Method | Path | Auth | Notes |
 |--------|------|------|-------|
-| POST | `/api/v1/planner/generate` | Optional | SSE; floor 409 `destination_not_ready`; sets `wandr_session`; planner rate limit **10/min** |
+| POST | `/api/v1/planner/generate` | Optional | SSE; floor 409 `destination_not_ready`; sets `wandr_session`; planner rate limit **10/min**. Optional `Idempotency-Key`. `run_id` on frames only when run tracking is on |
+| GET | `/api/v1/planner/runs/{run_id}` | Optional + ownership | `ApiResponse`; 404 unknown, 403 wrong owner. No rate limit. No cancel route |
 
 ### `trips`
 
@@ -285,6 +306,9 @@ Auth vocabulary: **None** | **Optional** | **Required** (+ ownership notes).
 | DELETE | `/api/v1/trips/{id}/days/{day}/stops/{place_id}` | Required + owner | Trip-edit rate limit |
 | POST | `/api/v1/trips/{id}/days/{day}/stops` | Required + owner | Body `AddStopIn`; trip-edit rate limit |
 | POST | `/api/v1/trips/{id}/days/{day}/reoptimize` | Required + owner | Trip-edit rate limit |
+| GET | `/api/v1/trips/{id}/stays` | Optional + ownership | Slice 9.2. `ApiResponse<{ suggestions: LodgingSuggestion[]; fallback_used: boolean }>`. Empty when `LODGING_V1_ENABLED=false`. Suggestions are not stops; price/availability stay `unknown`; no booking URL. |
+| POST | `/api/v1/trips/{id}/stays/{place_id}/base` | Required + owner | Slice 9.3. Confirm one suggestion as trip base and reoptimize routed days. 404 when flag off or place not in current suggestions. Optional body `{ expected_version? }` + `If-Match` when canonical V2 is on. Trip-edit rate limit. |
+| GET | `/api/v1/trips/{id}/media` | Optional + ownership | Slice 9.5. `ApiResponse<{ place_id; items: PlaceMedia[] }[]>`. Routed stops only. Empty items when unresolved or `MEDIA_ENRICH_ENABLED=false`. |
 
 Wrap each module with TanStack Query hooks (`useQuery` / `useMutation` + invalidation on edit/claim).
 
@@ -513,13 +537,25 @@ type PlaceOut = {
 };
 
 // Planner — src/planner/schemas.py
+type DiscoveryAnchorIn = {
+  canonical_name: string;
+  location_type: string;
+  lat: number;
+  lng: number;
+  provider: "nominatim" | "catalog" | "user";
+  query?: string | null;
+  provider_id?: string | null;
+};
+
 type PlanRequest = {
   destination_id: string;
   raw_input: string; // min length 1
   days?: number | null;
-  base_lat?: number | null;
+  base_lat?: number | null; // trip base / route start — not the discovery anchor
   base_lng?: number | null;
   accommodation_label?: string | null; // display-only; not a Trip column
+  discovery_anchor?: DiscoveryAnchorIn | null; // ignored when LOCATION_V2_ENABLED=false
+  radius_km?: number | null; // ignored when flag off; clamped server-side when on
 };
 
 // Trips — src/trips/schemas.py
@@ -535,6 +571,9 @@ type TripPlaceOut = {
   suggested_start_time: string | null;
   arrival_note: string | null;
   polyline: string | null;
+  // Present only when CANONICAL_TRIP_V2_ENABLED is true. Absent on flag-off JSON.
+  stop_status?: "confirmed" | "suggested" | "removed" | "user_added";
+  geometry_provenance?: "osrm" | "haversine_estimate" | "none" | null;
   name: string | null;
   lat: number | null;
   lng: number | null;
@@ -546,15 +585,20 @@ type TripOut = {
   session_id: string;
   destination_id: string;
   days: number;
-  preferences: Record<string, unknown>;
+  preferences: Record<string, unknown>; // may include base_lat/base_lng
+  // Present only when non-null (flag-on located trips). Absent on legacy rows.
+  discovery_anchor?: Record<string, unknown>;
+  search_area?: Record<string, unknown>;
   status: TripStatus;
+  // Present only when CANONICAL_TRIP_V2_ENABLED is true. Also sent as ETag `"<version>"`.
+  version?: number;
   created_at: string;
   updated_at: string;
-  places: TripPlaceOut[]; // may be empty on list endpoints
+  places: TripPlaceOut[]; // may be empty on list endpoints; flag on includes suggested and removed
 };
 
-type ReorderStopsIn = { place_ids: string[] };
-type AddStopIn = { place_id: string };
+type ReorderStopsIn = { place_ids: string[]; expected_version?: number | null };
+type AddStopIn = { place_id: string; expected_version?: number | null };
 ```
 
 ---
@@ -590,13 +634,19 @@ type TripLineFeature = {
   properties: {
     day: number;
     trip_id: string;
+    // Present only when CANONICAL_TRIP_V2_ENABLED is true and the line is a real road route.
+    geometry_provenance?: "osrm";
   };
 };
 ```
 
-MapLibre: use Point features for markers; LineString features for day routes. Missing polylines → points only (never invent coordinates).
+MapLibre: use Point features for markers; LineString features for day routes. Missing polylines → points only (never invent coordinates). A line is a road when `geometry_provenance` is `osrm` or the property is absent (flag-off lines). Do not draw a LineString for `haversine_estimate` or `none`.
 
-**Backend routing for lines:** `TripPlace.polyline` is populated at generate/edit via `RoutingProvider.route_polyline`. Default `ROUTING_BACKEND=haversine` yields Point-only GeoJSON. Operators who want road routes set `ROUTING_BACKEND=hybrid` (in-process travel times + OSRM geometry; fail-soft → still Point-only). Full `osrm` is optional/spike. Existing trips stay Point-only until regenerate or owner day reoptimize — no GeoJSON schema change. FE sibling OpenSpec: `trip-route-polyline-map`. `build_geojson` remains decode-only (no network I/O).
+**Canonical trip (`CANONICAL_TRIP_V2_ENABLED`, default false):** one id space. `places[].place_id` and GeoJSON `properties.place_id` are the place. `places[].id` and `properties.trip_place_id` are the stop row. Routed stops are `confirmed` and `user_added`. Flag on, GeoJSON points are routed rows only; a day LineString is emitted only when every routed leg that day is `osrm` and decodes, with `geometry_provenance: "osrm"`. A mixed day is points only. Suggested and removed rows stay on `TripOut.places` and are omitted from the map. Flag off JSON omits `version`, `stop_status`, and `geometry_provenance`, and GeoJSON stays points plus concatenated lines with no provenance property.
+
+**Optimistic edits:** when `version` is a number, send it as `If-Match: "<version>"` on the four day-edit routes. Do not also send `expected_version` in the JSON body. Success responses set `ETag` to the new quoted version. `409` `trip_version_conflict` means a stale edit; refetch the trip and GeoJSON. A legacy client that omits the version still succeeds and the server increments `version`. Flag off ignores `If-Match` and does not change `version`.
+
+**Backend routing for lines:** `TripPlace.polyline` is populated at generate/edit via `RoutingProvider.route_polyline`. Default `ROUTING_BACKEND=haversine` yields Point-only GeoJSON. Operators who want road routes set `ROUTING_BACKEND=hybrid` (in-process travel times + OSRM geometry; fail-soft → still Point-only). Full `osrm` is optional/spike. Existing trips stay Point-only until regenerate or owner day reoptimize. `build_geojson` remains decode-only (no network I/O). FE sibling OpenSpec: `v83-slice-6-6-trip-map-selection`.
 
 ---
 
@@ -612,6 +662,13 @@ MapLibre: use Point features for markers; LineString features for day routes. Mi
 | `forbidden` | 403 | Ownership / claim failure |
 | `rate_limit_exceeded` | 429 | Middleware or trip-edit limiter |
 | `validation_error` | 422 | Bad query/body |
+| `trip_edit_validation_failed` | 422 | Day edit failed validation; trip unchanged |
+| `lodging_suggestion_not_found` | 404 | Stay confirm: lodging flag off, or `place_id` not in the current suggestion set |
+| `version_header_mismatch` | 422 | `If-Match` and body `expected_version` both set and unequal; no mutation |
+| `invalid_if_match` | 422 | `If-Match` is not a quoted integer version |
+| `stop_already_on_trip` | 409 | Place is already a routed stop |
+| `trip_version_conflict` | 409 | Flag on, `If-Match` or `expected_version` ≠ `trips.version`; no edit event. Refetch trip + GeoJSON |
+| `stop_not_found_on_day` | 404 | Place is not a routed stop on that day |
 | `external_service_error` | 502 | Upstream geo/etc. |
 | `llm_unavailable` | 503 | LLM gateway down |
 | `db_unavailable` | 503 | DB health |
@@ -625,6 +682,9 @@ Also handle non-JSON failures (network, CORS, proxy buffering on SSE).
 |------|---------|
 | `generation_timeout` | Graph hit `PLANNER_GENERATION_TIMEOUT_SECONDS` |
 | `graph_recursion_limit` | Recursion bound exceeded |
+| `generation_capacity_reached` | The daily LLM spend cap is reached, so no new generation starts. Payload `{ code, retry_after_seconds, run_id? }`. `retry_after_seconds` is the whole seconds until the next UTC day (at least 1). Only a fresh generation is refused; a cache hit or an idempotent replay of an earlier key still succeeds. Additive: unknown codes already fall through to the generic error path. |
+
+`generation_capacity_reached` is a normal, expected outcome and not a fault. Show a "try again later" message and do not auto-retry before `retry_after_seconds`. The cap is off by default (`DAILY_SPEND_CAP_ENABLED`), so most environments never emit it.
 
 ### UX-visible rate limits (defaults from settings / context)
 
@@ -641,4 +701,4 @@ Exact numbers are config-driven (`RATE_LIMIT_*` in settings); treat the table as
 
 ---
 
-*Source decisions: OpenSpec changes `frontend-stack-guide`, `fe-api-contract-guide`, `fe-guide-map-tiles` (API repo history). Input draft lived in that repo's `docs/fe_suggestins.md` — not a file here.*
+*Source decisions: OpenSpec changes `frontend-stack-guide`, `fe-api-contract-guide`, `fe-guide-map-tiles` (API repo history). The earlier brainstorm draft is not a file in this repo.*
