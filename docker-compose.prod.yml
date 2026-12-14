@@ -1,8 +1,15 @@
-# Production VPS — API + TLS proxy only.
+# Production VPS — API required; on-box TLS proxy optional.
 # Data plane (PostGIS, Qdrant, Redis) is hosted; set env via .env.production.
 # Local PostGIS/Qdrant/Redis/API: use root docker-compose.yml (dev-only).
 #
-# Usage: docker compose --env-file .env.production -f docker-compose.prod.yml up -d
+# Tunnel-fronted hosts (live explorai): Cloudflare Tunnel → 127.0.0.1:8000
+#   docker compose --env-file .env.production -f docker-compose.prod.yml up -d api
+#   (or ./ops/deploy.sh — api only by default)
+#
+# Optional on-box Caddy (profile "proxy"):
+#   WANDR_ENABLE_CADDY=1 ./ops/deploy.sh
+#   # or: docker compose --env-file .env.production -f docker-compose.prod.yml --profile proxy up -d
+#
 # CI/CD sets WANDR_IMAGE to ghcr.io/<owner>/wandr-api:<sha> — do not build on 1GB VPS.
 
 services:
@@ -14,11 +21,13 @@ services:
     #   dockerfile: Dockerfile
     env_file:
       - .env.production
-    expose:
-      - "8000"
+    # Loopback publish for Cloudflare Tunnel (or similar). Caddy still reaches api:8000 on the Docker network.
+    ports:
+      - "127.0.0.1:8000:8000"
     restart: unless-stopped
 
   caddy:
+    profiles: ["proxy"]
     image: caddy:2-alpine
     environment:
       WANDR_API_HOST: ${WANDR_API_HOST:-api.example.com}

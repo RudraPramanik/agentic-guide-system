@@ -220,7 +220,7 @@ Do not invent public APIs for stub rows. Do not claim gates closed when context 
 
 ## Build status (rollup)
 
-**P0–P7 + v7 V0–V6.1 ✅.** V6.2/V6.3 deferred. **v8.3:** code for Slices 1–7 and 9 (incl. area media) is in-tree behind flags; Slice 8 evidence/ops continue — flags stay off. **Public hosts:** site `https://explorai.online` and `https://www.explorai.online`; API `https://api.explorai.online`. Liveness: `ops/health.sh`.
+**P0–P7 + v7 V0–V6.1 ✅.** V6.2/V6.3 deferred. **v8.3:** code for Slices 1–7 and 9 (incl. area media) is in-tree behind flags; Slice 8 evidence/ops continue — flags stay off. **Public hosts:** site `https://explorai.online` and `https://www.explorai.online`; API `https://api.explorai.online` (prod image `wandr-api:cac9a79` as of 2026-12-14; Cloudflare Tunnel → loopback; api-only compose). Liveness: `ops/health.sh`.
 
 Step-level Progress and Implemented modules live only in [`docs/context.md`](../context.md) — do not treat this file as a changelog. Target architecture sequence: [`wandr_blueprint_version8.md`](../steps/wandr_blueprint_version8.md).
 

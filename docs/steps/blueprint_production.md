@@ -4,26 +4,27 @@
 > **Not in scope:** workers/queues, self-hosted DB/Qdrant/Redis on the box, frontend hosting, multi-worker scale-out.  
 > **Dev infra:** root `docker-compose.yml` (PostGIS + Qdrant + Redis + API) is **local development only** — never use it as the production data plane.
 
-**OpenSpec change:** `production-vps-deploy`  
+**OpenSpec change:** `prod-align-v8-ram-safe` (extends `production-vps-deploy`)  
 **Image:** `Dockerfile` + `requirements-prod.txt` (no MiniLM/torch)  
-**Compose:** `docker-compose.prod.yml` (api + Caddy only)  
+**Compose:** `docker-compose.prod.yml` — **api required**; on-box Caddy optional (`profile: proxy`)  
 **Env template:** `.env.production.example` → copy to `.env.production` on VPS (never commit)  
-**Ops:** `ops/migrate.sh` → `ops/deploy.sh` → `ops/health.sh` (see §3)
+**Ops:** ship image → `ops/migrate.sh` → `ops/deploy.sh` (api only) → `ops/health.sh` → prune (`ops/prune.md`)
 
 ---
 
 ## Topology
 
+**Live explorai (Oracle ~1 GB):** Cloudflare Tunnel terminates TLS and forwards to the API on loopback. Caddy is **not** required on the box.
+
 ```
-                    HTTPS api.<domain>
+                    HTTPS api.explorai.online
+                            │
+                    Cloudflare Tunnel
                             │
 ┌───────────────────────────┼───────────────────────────┐
-│  Oracle VPS               ▼                           │
+│  Oracle VPS (~1 GB RAM)   ▼                           │
+│                 http://127.0.0.1:8000                  │
 │                 ┌─────────────────┐                   │
-│                 │ Caddy / nginx   │  TLS + SSE flush  │
-│                 └────────┬────────┘                   │
-│                          │                            │
-│                 ┌────────▼────────┐                   │
 │                 │ wandr-api       │  uvicorn --workers 1│
 │                 │ (Docker)        │                   │
 └────────────┬────┴─────┬──────────┴─────┬──────────────┘
@@ -37,6 +38,8 @@
       Public geo: Nominatim / Overpass / OSRM (override via env later)
 ```
 
+**Optional alternate:** on-box Caddy/nginx on :443 (compose profile `proxy` / `WANDR_ENABLE_CADDY=1`) when you are not using a tunnel. Prefer tunnel on 1 GB hosts.
+
 ---
 
 ## Non-goals (do not add during this deploy)
@@ -44,7 +47,8 @@
 - Redis/Celery/arq workers or moving planner off the API process  
 - Running Postgres, Qdrant, or Redis containers on the VPS  
 - Baking MiniLM into the image (prod uses **hosted** embeddings)  
-- Frontend / same-domain app UI (API + OAuth callback only for now)
+- Frontend / same-domain app UI (API + OAuth callback only for now)  
+- Enabling v8 kill-switch flags on a routine code cutover (keep prod defaults unless a separate flag rollout is approved)
 
 ---
 
@@ -58,7 +62,7 @@
 | 4 | **Chat LLM** | Provider API key (NIM / Groq / Gemini chat / …) | `LLM_MODEL`, `LLM_API_KEY`, `LLM_API_BASE` (if needed) |
 | 5 | **Gemini embeddings** | Google AI Studio / Gemini API key | `GEMINI_API_KEY`; model in `PLACES_EMBEDDING_MODEL` |
 | 6 | **Google OAuth** | Web client; authorized redirect URI | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` |
-| 7 | **DNS + TLS** | A/AAAA → VPS public IP; hostname for API | Caddy `WANDR_API_HOST` / server_name; CORS + OAuth host |
+| 7 | **DNS + TLS edge** | Hostname for API — Cloudflare Tunnel to `127.0.0.1:8000` **or** A/AAAA + on-box Caddy | `WANDR_API_HOST`; CORS + OAuth host |
 | 8 | (Optional) Langfuse | Public/secret keys | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` |
 
 ---
@@ -98,32 +102,57 @@ Also see `.env.production.example` (committed template with correct Settings fie
 
 ---
 
-## 3. Build & run API on the VPS
+## 3. Build elsewhere & run API (RAM-safe)
 
-**First deploy order (hosted data plane):**
+**Never `docker build` on the ~1 GB Oracle VPS.** Build on a laptop or CI, then ship the image.
 
-1. Copy `.env.production.example` → `.env.production`; fill secrets; set `WANDR_API_HOST` and `WANDR_GHCR_OWNER`.
-2. `ops/migrate.sh` — Alembic against hosted `DATABASE_URL`.
-3. §5 Qdrant dim cutover + `scripts/index_places.py` if moving from local MiniLM 384 → hosted 768.
-4. `ops/deploy.sh [sha]` — pull GHCR image (or local `wandr-api:prod`) and `compose up -d`.
-5. `ops/health.sh` — `GET /api/v1/health` over HTTPS.
-6. Planner SSE smoke (§7).
+### 3a. First deploy order (hosted data plane)
+
+1. Copy `.env.production.example` → `.env.production`; fill secrets; set `WANDR_API_HOST`.
+2. Ship a prebuilt image (`docker load` tarball, or GHCR pull after `docker login`).
+3. `ops/migrate.sh` — Alembic against hosted `DATABASE_URL` (uses the new image).
+4. §5 Qdrant dim cutover + `scripts/index_places.py` only if moving from local MiniLM 384 → hosted 768.
+5. `ops/deploy.sh` — recreates **`api` only** by default (set `WANDR_ENABLE_CADDY=1` only if using on-box proxy).
+6. `ops/health.sh` — `GET /api/v1/health` over HTTPS (tunnel or Caddy).
+7. Planner SSE smoke (§7).
+8. After green health: prune superseded images per `ops/prune.md` (keep running + last-good).
+
+### 3b. Routine update (tunnel-fronted / 1 GB)
+
+```
+Build off-VPS → docker save → scp → docker load
+  → tag prior digest for rollback
+  → ops/migrate.sh (new image)
+  → ops/deploy.sh          # api only
+  → ops/health.sh
+  → ops/prune.md           # only if health OK
+```
 
 ```bash
-# Build image off the 1GB VPS (laptop or CI), not on the box:
-docker build -t wandr-api:prod -f Dockerfile .
+# On laptop / CI (example):
+git rev-parse --short HEAD
+docker build -t wandr-api:$(git rev-parse --short HEAD) -f Dockerfile .
+docker save wandr-api:$(git rev-parse --short HEAD) | gzip > wandr-api.tar.gz
 
-# Or GHCR image from .github/workflows/deploy.yml (workflow_dispatch)
+# Or GHCR: .github/workflows/deploy.yml with skip_ssh_deploy=true
 
-# On VPS after .env.production is ready:
+# On VPS — never docker build:
+gunzip -c wandr-api.tar.gz | docker load
+docker tag wandr-api:<sha> wandr-api:prod   # after tagging old prod as wandr-api:rollback-<old>
+export WANDR_IMAGE=wandr-api:<sha>
 ./ops/migrate.sh
-./ops/deploy.sh          # or ./ops/deploy.sh <git-sha> after CI push
+./ops/deploy.sh
 ./ops/health.sh
+# then ops/prune.md
 ```
 
 Default process: `uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 1`.
 
-**Proxy / SSE:** Caddy (`deploy/Caddyfile`) uses `flush_interval -1` on `/api/v1/planner/generate`. Nginx example: `deploy/nginx.conf.example` with `proxy_buffering off`.
+Compose publishes `127.0.0.1:8000:8000` so Cloudflare Tunnel can reach the API. Do not drop that bind on tunnel hosts.
+
+**Proxy / SSE:** When using on-box Caddy (`deploy/Caddyfile`), `flush_interval -1` on `/api/v1/planner/generate`. Nginx example: `deploy/nginx.conf.example` with `proxy_buffering off`. With Cloudflare Tunnel, ensure the tunnel does not buffer SSE (HTTP service to localhost is fine for MVP).
+
+**Flags:** Routine cutovers MUST NOT flip v8 kill-switches (`LOCATION_V2_ENABLED`, `MEDIA_ENRICH_ENABLED`, etc.) unless a separate approved flag rollout says so.
 
 ---
 
@@ -134,10 +163,12 @@ Prefer `ops/migrate.sh`. Equivalent one-off:
 ```bash
 # Example: one-off container with same image + env
 docker run --rm --env-file .env.production wandr-api:prod \
-  alembic upgrade head
+  python -m alembic upgrade head
 ```
 
 (If the image `PATH`/working dir needs `PYTHONPATH=/app`, it is already set in the Dockerfile.)
+
+Abort cutover if migrate exits non-zero; keep the previous API image running.
 
 ---
 
@@ -157,6 +188,8 @@ docker run --rm --env-file .env.production wandr-api:prod \
 
 Repeat per destination (or your batch process). Enrich first if summaries/tags missing (`scripts/enrich_places.py`).
 
+Routine `v8` code aligns usually **skip** this section if prod is already on hosted 768 / `places_v2`.
+
 ---
 
 ## 6. Google OAuth + CORS
@@ -173,8 +206,10 @@ Repeat per destination (or your batch process). Enrich first if summaries/tags m
 1. `GET https://<api-host>/api/v1/health` → 200  
 2. `GET /api/v1/destinations/search?q=…` (rate-limited)  
 3. Destination readiness shows search available when Qdrant + embeddings OK  
-4. `POST /api/v1/planner/generate` SSE streams events (proxy not buffering)  
+4. `POST /api/v1/planner/generate` SSE streams events (edge not buffering)  
 5. Optional: Google login round-trip if OAuth configured  
+
+**Rollback:** keep prior image digest; `./ops/rollback.sh` (api-only recreate, no Alembic downgrade). See `ops/prune.md` — do not delete the prior image until smoke is green.
 
 ---
 
@@ -184,10 +219,11 @@ Repeat per destination (or your batch process). Enrich first if summaries/tags m
 |------|------|
 | `Dockerfile` | Prod API image |
 | `requirements-prod.txt` | Prod deps (no sentence-transformers) |
-| `docker-compose.prod.yml` | VPS: api + Caddy |
+| `docker-compose.prod.yml` | VPS: api (+ optional Caddy profile `proxy`) |
 | `docker-compose.yml` | **Dev only** PostGIS + Qdrant + Redis + API |
 | `.env.production.example` | Committed prod env template (no secrets) |
-| `ops/*.sh` | migrate, deploy, health, status, logs, rollback, backup |
-| `deploy/Caddyfile` | TLS + SSE flush |
+| `ops/*.sh` | migrate, deploy (api-only), health, status, logs, rollback, backup |
+| `ops/prune.md` | Post-smoke image reclaim on small VPS |
+| `deploy/Caddyfile` | Optional on-box TLS + SSE flush |
 | `deploy/nginx.conf.example` | Nginx SSE alternative |
 | `.env.example` | Dev defaults + commented prod checklist |
