@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Smoke-check production health endpoint.
+# Smoke-check production health endpoint (public URL).
+# Does not require on-box Caddy — works with Cloudflare Tunnel or any TLS edge.
 # Usage: ./ops/health.sh [https://api.example.com]
 # Env: WANDR_API_HOST or WANDR_ENV_FILE
 

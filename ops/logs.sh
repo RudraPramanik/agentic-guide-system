@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Tail API and Caddy logs.
-# Usage: ./ops/logs.sh [service]
-# Default: api caddy (follow mode)
+# Tail production compose logs.
+# Usage: ./ops/logs.sh [service...]
+# Default: api only (Caddy is optional on tunnel-fronted hosts)
 
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,5 +9,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/lib.sh"
 
 require_env_file
-SERVICES=("${@:-api caddy}")
-compose logs -f --tail=100 "${SERVICES[@]}"
+if [[ $# -gt 0 ]]; then
+  compose logs -f --tail=100 "$@"
+else
+  compose logs -f --tail=100 api
+fi
