@@ -8,10 +8,8 @@ generation, a flag-off generation gives the same plan as the flag-off baseline, 
 settings object reports the flag the leg asked for, and the compiled graph singleton is
 neither rebuilt nor holding flag state.
 
-This is flag logic only. It does NOT prove the production cache is safe across a flag
-change. The cache key does not include these flags, so without isolation a flag-on entry
-is served to a flag-off request. ``test_known_gap_*`` records that, and is the test the
-later cache change replaces. The cache key is deliberately not changed here.
+This is flag logic only. The generate cache key now fingerprints itinerary-affecting
+flags, so a flag-on entry is not served to a flag-off request.
 """
 
 from __future__ import annotations
@@ -193,15 +191,11 @@ def test_the_cache_key_does_not_include_the_v2_flags(monkeypatch) -> None:
 
 
 @pytest.mark.asyncio
-async def test_known_gap_a_flag_on_cache_entry_is_served_to_a_flag_off_request(
+async def test_flag_off_request_misses_a_flag_on_cache_entry(
     client, db_session, drill, isolated_cache
 ) -> None:
-    """KNOWN GAP (owner decision: record now, fix in the later cache spec).
-
-    A generation run with a flag on writes a cache entry. The same request with the flag
-    off hits that entry, because the key ignores the flag. The flag-off caller receives a
-    flag-on result. The cache change that adds flag state to the key must replace this
-    test with one asserting the opposite (a flag-off request misses).
+    """A flag-on generate writes a cache entry. The same request with the flag off
+    must miss that entry because the key fingerprints itinerary-affecting flags.
     """
     dest = await _seed(db_session)
     isolated_cache()  # one backend shared by both requests: this is the production shape
@@ -216,7 +210,4 @@ async def test_known_gap_a_flag_on_cache_entry_is_served_to_a_flag_off_request(
         flag_off = await run_generate(client, dest, key="gap-off")
 
     assert flag_off.terminal is not None and flag_off.terminal[0] == "itinerary_done"
-    assert _served_from_cache(flag_off), (
-        "gap closed: the flag-off request no longer reuses the flag-on entry. "
-        "Replace this known-gap test with the post-fix expectation."
-    )
+    assert not _served_from_cache(flag_off)

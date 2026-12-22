@@ -4,9 +4,8 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, master, v8]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
