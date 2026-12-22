@@ -58,6 +58,8 @@ _CACHEABLE_FIELDS = (
     "days",
     "start_date",
     "end_date",
+    "origin_city",
+    "origin_iata",
     "plan_complete",
     "abort_triggered",
     "base_lat",
@@ -121,6 +123,9 @@ def build_planner_cache_key(
     travel_dates = (body.travel_dates or "").strip()
     if travel_dates:
         material = f"{material}:dates:{travel_dates}"
+    origin = (body.origin or "").strip()
+    if origin:
+        material = f"{material}:origin:{origin}"
     if location_suffix:
         material = f"{material}:{location_suffix}"
     if reasoning_suffix:

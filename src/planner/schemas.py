@@ -31,6 +31,7 @@ class PlanRequest(BaseModel):
     base_lng: float | None = None
     accommodation_label: str | None = None  # display-only; not persisted as Trip column
     travel_dates: str | None = Field(default=None, max_length=200)
+    origin: str | None = Field(default=None, max_length=120)
     discovery_anchor: DiscoveryAnchorIn | None = None
     radius_km: float | None = None
 

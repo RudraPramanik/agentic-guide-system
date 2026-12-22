@@ -62,6 +62,8 @@ class Trip(Base, UUIDMixin, TimestampMixin, SoftDeleteMixin):
     days: Mapped[int] = mapped_column(Integer, nullable=False)
     start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    origin_city: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    origin_iata: Mapped[str | None] = mapped_column(String(3), nullable=True)
     preferences: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
     discovery_anchor: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     search_area: Mapped[dict | None] = mapped_column(JSONB, nullable=True)

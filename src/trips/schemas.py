@@ -70,6 +70,8 @@ class TripOut(BaseModel):
     days: int
     start_date: date | None = None
     end_date: date | None = None
+    origin_city: str | None = None
+    origin_iata: str | None = None
     preferences: dict = Field(default_factory=dict)
     discovery_anchor: dict | None = None
     search_area: dict | None = None
@@ -92,6 +94,10 @@ class TripOut(BaseModel):
                 data.pop("start_date", None)
             if data.get("end_date") is None:
                 data.pop("end_date", None)
+            if data.get("origin_city") is None:
+                data.pop("origin_city", None)
+            if data.get("origin_iata") is None:
+                data.pop("origin_iata", None)
             if not get_settings().CANONICAL_TRIP_V2_ENABLED:
                 data.pop("version", None)
                 for place in data.get("places") or []:
@@ -119,6 +125,8 @@ class TripOut(BaseModel):
             days=trip.days,
             start_date=getattr(trip, "start_date", None),
             end_date=getattr(trip, "end_date", None),
+            origin_city=getattr(trip, "origin_city", None),
+            origin_iata=getattr(trip, "origin_iata", None),
             preferences=trip.preferences or {},
             discovery_anchor=getattr(trip, "discovery_anchor", None),
             search_area=getattr(trip, "search_area", None),
@@ -171,6 +179,8 @@ class FlightLegOut(BaseModel):
 
 class TripFlightPlanOut(BaseModel):
     available: bool = False
+    enabled: bool = False
+    origin_needed: bool = False
     origin_city: str | None = None
     origin_airport: AirportOut | None = None
     destination_airport: AirportOut | None = None
@@ -179,6 +189,10 @@ class TripFlightPlanOut(BaseModel):
     fare_status: str = "unknown"
     flight_number_status: str = "unknown"
     schedule_status: str = "unknown"
+
+
+class FlightOriginIn(BaseModel):
+    origin: str = Field(min_length=1, max_length=120)
 
 
 class StayStretchOut(BaseModel):

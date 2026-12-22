@@ -17,7 +17,7 @@
 | `docs/blueprint_final.md` (P0–P7), `docs/v2_blueprint.md` (post-P7), `docs/steps/wandr_blueprint_version8.md` (v8.3 target) | Finished build prompts. Each `step*.md` file says so at the top. |
 | `docs/FE_guide.md`, `docs/blueprint_frontend.md`, `docs/steps/blueprint_production.md`, `docs/v8.2/` | |
 
-**Last updated:** 2026-12-22 · **Phase:** post-P7 / v8.3 · **Next step:** Propose fallback model. Planned flight and stay stretches are in behind `FLIGHT_PLAN_V1_ENABLED` / `STAY_STRETCH_V1_ENABLED` (default false). Planner cache flag fingerprint is in (`TRAVEL_ENGINE` / `VALIDATOR` / `READINESS` / `CANONICAL`); shared-cache flag-mismatch gap closed; those flags still off (cells / Slice 4 / other evidence). Baseline aggregator tooling in; `measured_cells.json` empty; latency window stopped on &gt;45 s; Slice 4 unclaimed. Spend cap off. ADR-013 stay off. Public hosts stay in DNS — site `https://explorai.online` / `https://www.explorai.online`, API `https://api.explorai.online`. **Prod API cutover 2026-12-14:** image `wandr-api:cac9a79` on Oracle (Cloudflare Tunnel → `127.0.0.1:8000`; api-only deploy); Alembic through area-media migration; v8 kill-switch flags remain unset/off in `.env.production`. Parent follow-ups, separate changes: `symptoms.md` row for `generation_capacity_reached`, and the frontend copy for that error.
+**Last updated:** 2026-12-22 · **Phase:** post-P7 / v8.3 · **Next step:** Propose fallback model. Planned flight and stay stretches are in behind `FLIGHT_PLAN_V1_ENABLED` / `STAY_STRETCH_V1_ENABLED` (default false). Optional generate `origin` and post-save `POST /trips/{id}/flight-origin` are in; dated missing origin returns `origin_needed`. Planner cache flag fingerprint is in (`TRAVEL_ENGINE` / `VALIDATOR` / `READINESS` / `CANONICAL`); shared-cache flag-mismatch gap closed; those flags still off (cells / Slice 4 / other evidence). Baseline aggregator tooling in; `measured_cells.json` empty; latency window stopped on &gt;45 s; Slice 4 unclaimed. Spend cap off. ADR-013 stay off. Public hosts stay in DNS — site `https://explorai.online` / `https://www.explorai.online`, API `https://api.explorai.online`. **Prod API cutover 2026-12-14:** image `wandr-api:cac9a79` on Oracle (Cloudflare Tunnel → `127.0.0.1:8000`; api-only deploy); Alembic through area-media migration; v8 kill-switch flags remain unset/off in `.env.production`. Parent follow-ups, separate changes: `symptoms.md` row for `generation_capacity_reached`, and the frontend copy for that error.
 
 ---
 
@@ -150,7 +150,7 @@ P7 done; v7 **V0–V6.1 done** + **V5 live harness gate closed** (generate-mode 
 | `scripts/run_evals.py` | Live path ensures Qdrant and embeddings before generate. Replay serves fixtures and does not call the provider. |
 | `src/core/cache/backends.py` | `CacheBackend` Protocol (`get`/`set`/`delete`); `InMemoryCacheBackend` / `RedisCacheBackend`; `get_cache_backend()` |
 | `src/core/middleware/rate_limit.py` | `InMemoryRateLimiter` / `RedisRateLimiter`; `get_rate_limiter()` selects on `REDIS_URL`; fail-open |
-| `src/planner/schemas.py` | `PlanRequest` (destination_id, raw_input, optional days/base/accommodation_label/travel_dates); `PlannerRunOut` |
+| `src/planner/schemas.py` | `PlanRequest` (destination_id, raw_input, optional days/base/accommodation_label/travel_dates/origin); `PlannerRunOut` |
 | `src/planner/cache.py` | MVP key + flag fingerprint (`ITINERARY_AFFECTING_FLAGS`) + `maybe_get_cached_state` / `maybe_set_cached_state` / `_replay_cached` (skip tool loop; still feeds `save_from_state`) |
 | `src/planner/router.py` | `POST /generate` SSE — floor check, queue+task, terminal buffer → `save_from_state` + `trip_id`, cache set on fresh success, proxy headers. Flag on: idempotency + additive `run_id`. `GET /runs/{run_id}` |
 | `src/planner/runs/` | `PlannerRun` + flush-only repository; `PlannerRunService` owns status; idempotency key and outcome map. Writes only when `RUN_TRACKING_ENABLED` |
@@ -279,7 +279,8 @@ trips HTTP CRUD + GeoJSON/claim **real** (P6.3); planner **HTTP SSE** `/planner/
 | POST | `/api/v1/trips/{id}/days/{day}/stops` | Required + owner + `rate_limit_trip_edit` |
 | POST | `/api/v1/trips/{id}/days/{day}/reoptimize` | Required + owner + `rate_limit_trip_edit` |
 | GET | `/api/v1/trips/{id}/stays` | Optional + ownership (empty when `LODGING_V1_ENABLED=false`) |
-| GET | `/api/v1/trips/{id}/flight-plan` | Optional + ownership (unavailable when `FLIGHT_PLAN_V1_ENABLED=false`) |
+| GET | `/api/v1/trips/{id}/flight-plan` | Optional + ownership (unavailable when `FLIGHT_PLAN_V1_ENABLED=false`; dated missing origin sets `origin_needed`) |
+| POST | `/api/v1/trips/{id}/flight-origin` | Optional + ownership (stores typed origin; flag off → 422) |
 | GET | `/api/v1/trips/{id}/stay-stretches` | Optional + ownership (empty when `STAY_STRETCH_V1_ENABLED=false`) |
 
 ---

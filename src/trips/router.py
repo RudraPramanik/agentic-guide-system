@@ -20,6 +20,7 @@ from src.trips.schemas import (
     AddStopIn,
     ConfirmStayBaseIn,
     ReorderStopsIn,
+    FlightOriginIn,
     TripFlightPlanOut,
     TripOut,
     TripPlaceMediaOut,
@@ -242,6 +243,27 @@ async def get_trip_flight_plan(
     user_id = payload.user_id if payload else None
     data = await TripService(db).get_flight_plan(
         trip_id,
+        user_id=user_id,
+        session_id=session_id,
+        client_ip=_client_ip(request),
+    )
+    return ApiResponse(data=data)
+
+
+@router.post("/{trip_id}/flight-origin")
+async def set_trip_flight_origin(
+    trip_id: uuid.UUID,
+    body: FlightOriginIn,
+    request: Request,
+    payload: TokenPayload | None = Depends(optional_auth),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[TripFlightPlanOut]:
+    """Store a trusted origin for the planned flight card."""
+    session_id = request.cookies.get(COOKIE_SESSION)
+    user_id = payload.user_id if payload else None
+    data = await TripService(db).set_flight_origin(
+        trip_id,
+        body.origin,
         user_id=user_id,
         session_id=session_id,
         client_ip=_client_ip(request),
