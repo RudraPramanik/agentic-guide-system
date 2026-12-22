@@ -12,6 +12,7 @@ from src.core.exceptions import WandrLLMError
 from src.core.llm.client import chat_completion, merge_token_usage
 from src.core.soft_fallbacks import WARNING_PREFERENCES_DEFAULTS
 from src.places.constants import PLACE_TAG_VOCAB
+from src.planner.travel_dates import parse_travel_dates
 
 _DEFAULT_DAYS = 3
 _DEFAULT_BUDGET = "mid"
@@ -254,6 +255,24 @@ async def parse_preferences(
             update["include_trekking"] = True
 
     update["token_usage"] = token_usage
+
+    parsed_dates = parse_travel_dates(
+        (state or {}).get("travel_dates"),
+        str(raw_input),
+    )
+    if parsed_dates.status == "clarify":
+        update["needs_clarification"] = True
+        update["clarification_question"] = parsed_dates.question
+        update["start_date"] = None
+        update["end_date"] = None
+    elif parsed_dates.status == "ok" and parsed_dates.start and parsed_dates.end:
+        update["start_date"] = parsed_dates.start.isoformat()
+        update["end_date"] = parsed_dates.end.isoformat()
+        if parsed_dates.days:
+            update["days"] = parsed_dates.days
+    else:
+        update["start_date"] = None
+        update["end_date"] = None
 
     if callable(emit):
         snapshot = {**(state or {}), **update}

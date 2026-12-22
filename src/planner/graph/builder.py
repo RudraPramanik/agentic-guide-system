@@ -15,6 +15,14 @@ from src.planner.graph.state import TravelState
 _compiled: Any | None = None
 
 
+def _route_after_parse(
+    state: dict[str, Any],
+) -> Literal["agent", "__end__"]:
+    if state.get("needs_clarification"):
+        return "__end__"
+    return "agent"
+
+
 def _route_after_tools(
     state: dict[str, Any],
 ) -> Literal["write_narrative", "agent", "__end__"]:
@@ -40,7 +48,14 @@ def build_planner_graph() -> Any:
     graph.add_node("write_narrative", write_narrative)
 
     graph.add_edge(START, "parse_preferences")
-    graph.add_edge("parse_preferences", "agent")
+    graph.add_conditional_edges(
+        "parse_preferences",
+        _route_after_parse,
+        {
+            "agent": "agent",
+            "__end__": END,
+        },
+    )
     graph.add_edge("agent", "tool_executor")  # unconditional every cycle
     graph.add_conditional_edges(
         "tool_executor",

@@ -17,7 +17,7 @@
 | `docs/blueprint_final.md` (P0–P7), `docs/v2_blueprint.md` (post-P7), `docs/steps/wandr_blueprint_version8.md` (v8.3 target) | Finished build prompts. Each `step*.md` file says so at the top. |
 | `docs/FE_guide.md`, `docs/blueprint_frontend.md`, `docs/steps/blueprint_production.md`, `docs/v8.2/` | |
 
-**Last updated:** 2026-12-14 · **Phase:** post-P7 / v8.3 · **Next step:** Propose fallback model. Planner cache flag fingerprint is in (`TRAVEL_ENGINE` / `VALIDATOR` / `READINESS` / `CANONICAL`); shared-cache flag-mismatch gap closed; those flags still off (cells / Slice 4 / other evidence). Baseline aggregator tooling in; `measured_cells.json` empty; latency window stopped on &gt;45 s; Slice 4 unclaimed. Spend cap off. ADR-013 stay off. Public hosts stay in DNS — site `https://explorai.online` / `https://www.explorai.online`, API `https://api.explorai.online`. **Prod API cutover 2026-12-14:** image `wandr-api:cac9a79` on Oracle (Cloudflare Tunnel → `127.0.0.1:8000`; api-only deploy); Alembic through area-media migration; v8 kill-switch flags remain unset/off in `.env.production`. Parent follow-ups, separate changes: `symptoms.md` row for `generation_capacity_reached`, and the frontend copy for that error.
+**Last updated:** 2026-12-22 · **Phase:** post-P7 / v8.3 · **Next step:** Propose fallback model. Planned flight and stay stretches are in behind `FLIGHT_PLAN_V1_ENABLED` / `STAY_STRETCH_V1_ENABLED` (default false). Planner cache flag fingerprint is in (`TRAVEL_ENGINE` / `VALIDATOR` / `READINESS` / `CANONICAL`); shared-cache flag-mismatch gap closed; those flags still off (cells / Slice 4 / other evidence). Baseline aggregator tooling in; `measured_cells.json` empty; latency window stopped on &gt;45 s; Slice 4 unclaimed. Spend cap off. ADR-013 stay off. Public hosts stay in DNS — site `https://explorai.online` / `https://www.explorai.online`, API `https://api.explorai.online`. **Prod API cutover 2026-12-14:** image `wandr-api:cac9a79` on Oracle (Cloudflare Tunnel → `127.0.0.1:8000`; api-only deploy); Alembic through area-media migration; v8 kill-switch flags remain unset/off in `.env.production`. Parent follow-ups, separate changes: `symptoms.md` row for `generation_capacity_reached`, and the frontend copy for that error.
 
 ---
 
@@ -150,7 +150,7 @@ P7 done; v7 **V0–V6.1 done** + **V5 live harness gate closed** (generate-mode 
 | `scripts/run_evals.py` | Live path ensures Qdrant and embeddings before generate. Replay serves fixtures and does not call the provider. |
 | `src/core/cache/backends.py` | `CacheBackend` Protocol (`get`/`set`/`delete`); `InMemoryCacheBackend` / `RedisCacheBackend`; `get_cache_backend()` |
 | `src/core/middleware/rate_limit.py` | `InMemoryRateLimiter` / `RedisRateLimiter`; `get_rate_limiter()` selects on `REDIS_URL`; fail-open |
-| `src/planner/schemas.py` | `PlanRequest` (destination_id, raw_input, optional days/base/accommodation_label); `PlannerRunOut` |
+| `src/planner/schemas.py` | `PlanRequest` (destination_id, raw_input, optional days/base/accommodation_label/travel_dates); `PlannerRunOut` |
 | `src/planner/cache.py` | MVP key + flag fingerprint (`ITINERARY_AFFECTING_FLAGS`) + `maybe_get_cached_state` / `maybe_set_cached_state` / `_replay_cached` (skip tool loop; still feeds `save_from_state`) |
 | `src/planner/router.py` | `POST /generate` SSE — floor check, queue+task, terminal buffer → `save_from_state` + `trip_id`, cache set on fresh success, proxy headers. Flag on: idempotency + additive `run_id`. `GET /runs/{run_id}` |
 | `src/planner/runs/` | `PlannerRun` + flush-only repository; `PlannerRunService` owns status; idempotency key and outcome map. Writes only when `RUN_TRACKING_ENABLED` |
@@ -229,7 +229,7 @@ P7 done; v7 **V0–V6.1 done** + **V5 live harness gate closed** (generate-mode 
 | `src/trips/exceptions.py` | `TripNotFoundError`, `TripForbiddenError`, `TripAlreadyClaimedError` (409), `TripEditValidationError` (422), `TripStopConflictError` (409), `TripStopNotFoundError` (404) |
 | `src/trips/schemas.py` | `TripOut` / `TripPlaceOut`; `ReorderStopsIn` / `AddStopIn` |
 | `src/trips/repository.py` | `TripRepository` — list/get_with_places, flush-only place insert/delete, sole `insert_edit_event` |
-| `src/trips/service.py` | `save_from_state` UoW; `_resolve_base`; ownership/claim/GeoJSON; day surgery `reorder_stops` / `remove_stop` / `add_stop` / `reoptimize_day` (`get_routing_provider()` default; no PlannerService); TripEditEvent + `mark_trip_edited` in same UoW; persist uses SQL `delete_trip_place` (avoids cascade resurrect) |
+| `src/trips/service.py` | `save_from_state` UoW; `_resolve_base`; ownership/claim/GeoJSON; day surgery; post-save `get_flight_plan` / `list_stay_stretches` behind default-off flags |
 | `src/trips/polyline.py` | Pure Google-encoded polyline decode (no package; invalid → `[]`) |
 | `src/trips/dependencies.py` | `rate_limit_trip_edit` — user-keyed `{user_id}:trip_edit`; fail-open; dual OK with middleware IP |
 | `src/trips/router.py` | CRUD + GeoJSON + claim + four day-edit routes (`require_auth` via rate-limit dep); DELETE require_auth intentional vs guest GET |
@@ -278,6 +278,9 @@ trips HTTP CRUD + GeoJSON/claim **real** (P6.3); planner **HTTP SSE** `/planner/
 | DELETE | `/api/v1/trips/{id}/days/{day}/stops/{place_id}` | Required + owner + `rate_limit_trip_edit` |
 | POST | `/api/v1/trips/{id}/days/{day}/stops` | Required + owner + `rate_limit_trip_edit` |
 | POST | `/api/v1/trips/{id}/days/{day}/reoptimize` | Required + owner + `rate_limit_trip_edit` |
+| GET | `/api/v1/trips/{id}/stays` | Optional + ownership (empty when `LODGING_V1_ENABLED=false`) |
+| GET | `/api/v1/trips/{id}/flight-plan` | Optional + ownership (unavailable when `FLIGHT_PLAN_V1_ENABLED=false`) |
+| GET | `/api/v1/trips/{id}/stay-stretches` | Optional + ownership (empty when `STAY_STRETCH_V1_ENABLED=false`) |
 
 ---
 

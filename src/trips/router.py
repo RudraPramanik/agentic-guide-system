@@ -20,8 +20,10 @@ from src.trips.schemas import (
     AddStopIn,
     ConfirmStayBaseIn,
     ReorderStopsIn,
+    TripFlightPlanOut,
     TripOut,
     TripPlaceMediaOut,
+    TripStayStretchesOut,
     TripStaysOut,
 )
 from src.trips.service import TripService
@@ -56,6 +58,13 @@ def _expected_version(if_match: str | None, body_version: int | None) -> int | N
             code="version_header_mismatch",
         )
     return header if header is not None else body_version
+
+
+def _client_ip(request: Request) -> str:
+    forwarded = request.headers.get("X-Forwarded-For", "")
+    return forwarded.split(",")[0].strip() or (
+        request.client.host if request.client else "unknown"
+    )
 
 
 def _set_etag(response: Response, trip: object) -> None:
@@ -219,6 +228,41 @@ async def reoptimize_day(
     )
     _set_etag(response, trip)
     return ApiResponse(data=TripOut.from_trip(trip))
+
+
+@router.get("/{trip_id}/flight-plan")
+async def get_trip_flight_plan(
+    trip_id: uuid.UUID,
+    request: Request,
+    payload: TokenPayload | None = Depends(optional_auth),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[TripFlightPlanOut]:
+    """Planned flight sketch. Unavailable when FLIGHT_PLAN_V1_ENABLED is false."""
+    session_id = request.cookies.get(COOKIE_SESSION)
+    user_id = payload.user_id if payload else None
+    data = await TripService(db).get_flight_plan(
+        trip_id,
+        user_id=user_id,
+        session_id=session_id,
+        client_ip=_client_ip(request),
+    )
+    return ApiResponse(data=data)
+
+
+@router.get("/{trip_id}/stay-stretches")
+async def get_trip_stay_stretches(
+    trip_id: uuid.UUID,
+    request: Request,
+    payload: TokenPayload | None = Depends(optional_auth),
+    db: AsyncSession = Depends(get_db),
+) -> ApiResponse[TripStayStretchesOut]:
+    """Clustered stay stretches. Empty when STAY_STRETCH_V1_ENABLED is false."""
+    session_id = request.cookies.get(COOKIE_SESSION)
+    user_id = payload.user_id if payload else None
+    data = await TripService(db).list_stay_stretches(
+        trip_id, user_id=user_id, session_id=session_id
+    )
+    return ApiResponse(data=data)
 
 
 @router.get("/{trip_id}/stays")

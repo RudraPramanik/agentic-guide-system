@@ -243,6 +243,7 @@ async def generate_plan(
                         discovery_anchor=discovery_anchor,
                         search_area=search_area,
                         days=body.days,
+                        travel_dates=body.travel_dates,
                         run_id=run_id_value,
                     )
                 )

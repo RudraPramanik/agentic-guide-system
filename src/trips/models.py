@@ -6,7 +6,9 @@ import enum
 import uuid
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Enum as SAEnum
+from datetime import date
+
+from sqlalchemy import Date, Enum as SAEnum
 from sqlalchemy import ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB, UUID as PgUUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -58,6 +60,8 @@ class Trip(Base, UUIDMixin, TimestampMixin, SoftDeleteMixin):
         index=True,
     )
     days: Mapped[int] = mapped_column(Integer, nullable=False)
+    start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     preferences: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
     discovery_anchor: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     search_area: Mapped[dict | None] = mapped_column(JSONB, nullable=True)

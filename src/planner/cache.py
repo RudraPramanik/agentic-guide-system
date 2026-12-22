@@ -35,6 +35,8 @@ CACHE_FLAG_EXEMPTIONS: dict[str, str] = {
     "REASONING_LAYER_ENABLED": "dedicated reasoning_suffix on the cache key",
     "LODGING_V1_ENABLED": "post-save lodging; not generate itinerary cache shape",
     "MEDIA_ENRICH_ENABLED": "sibling media reads; not generate itinerary cache shape",
+    "FLIGHT_PLAN_V1_ENABLED": "post-save flight sketch; not generate itinerary cache shape",
+    "STAY_STRETCH_V1_ENABLED": "post-save stay stretches; not generate itinerary cache shape",
     "RUN_TRACKING_ENABLED": "planner run rows only",
     "EVALUATION_JUDGE_ENABLED": "offline judge; not generate path",
     "DAILY_SPEND_CAP_ENABLED": "spend gate; not itinerary shape",
@@ -54,6 +56,8 @@ _CACHEABLE_FIELDS = (
     "include_offbeat",
     "include_trekking",
     "days",
+    "start_date",
+    "end_date",
     "plan_complete",
     "abort_triggered",
     "base_lat",
@@ -114,6 +118,9 @@ def build_planner_cache_key(
         f"{body.destination_id}:{raw_hash}:{days_or_0}:"
         f"{round(base_lat, 3)}:{round(base_lng, 3)}"
     )
+    travel_dates = (body.travel_dates or "").strip()
+    if travel_dates:
+        material = f"{material}:dates:{travel_dates}"
     if location_suffix:
         material = f"{material}:{location_suffix}"
     if reasoning_suffix:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from geoalchemy2.shape import to_shape
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_serializer
@@ -68,6 +68,8 @@ class TripOut(BaseModel):
     session_id: str
     destination_id: uuid.UUID
     days: int
+    start_date: date | None = None
+    end_date: date | None = None
     preferences: dict = Field(default_factory=dict)
     discovery_anchor: dict | None = None
     search_area: dict | None = None
@@ -86,6 +88,10 @@ class TripOut(BaseModel):
                 data.pop("discovery_anchor", None)
             if data.get("search_area") is None:
                 data.pop("search_area", None)
+            if data.get("start_date") is None:
+                data.pop("start_date", None)
+            if data.get("end_date") is None:
+                data.pop("end_date", None)
             if not get_settings().CANONICAL_TRIP_V2_ENABLED:
                 data.pop("version", None)
                 for place in data.get("places") or []:
@@ -111,6 +117,8 @@ class TripOut(BaseModel):
             session_id=trip.session_id,
             destination_id=trip.destination_id,
             days=trip.days,
+            start_date=getattr(trip, "start_date", None),
+            end_date=getattr(trip, "end_date", None),
             preferences=trip.preferences or {},
             discovery_anchor=getattr(trip, "discovery_anchor", None),
             search_area=getattr(trip, "search_area", None),
@@ -145,6 +153,42 @@ class LodgingSuggestionOut(BaseModel):
 
 class TripStaysOut(BaseModel):
     suggestions: list[LodgingSuggestionOut] = Field(default_factory=list)
+    fallback_used: bool = False
+
+
+class AirportOut(BaseModel):
+    iata: str
+    name: str
+    city: str
+
+
+class FlightLegOut(BaseModel):
+    date: date
+    origin_iata: str
+    destination_iata: str
+    connection_status: str = "unknown"
+
+
+class TripFlightPlanOut(BaseModel):
+    available: bool = False
+    origin_city: str | None = None
+    origin_airport: AirportOut | None = None
+    destination_airport: AirportOut | None = None
+    outbound: FlightLegOut | None = None
+    inbound: FlightLegOut | None = None
+    fare_status: str = "unknown"
+    flight_number_status: str = "unknown"
+    schedule_status: str = "unknown"
+
+
+class StayStretchOut(BaseModel):
+    start_day: int
+    end_day: int
+    stay: LodgingSuggestionOut | None = None
+
+
+class TripStayStretchesOut(BaseModel):
+    stretches: list[StayStretchOut] = Field(default_factory=list)
     fallback_used: bool = False
 
 

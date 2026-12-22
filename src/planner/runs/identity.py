@@ -29,6 +29,9 @@ def request_material(
         f"{body.destination_id}:{raw_hash}:{days_or_0}:"
         f"{round(base_lat, 3)}:{round(base_lng, 3)}"
     )
+    travel_dates = (body.travel_dates or "").strip()
+    if travel_dates:
+        material = f"{material}:dates:{travel_dates}"
     if location_suffix:
         material = f"{material}:{location_suffix}"
     return material

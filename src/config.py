@@ -292,6 +292,12 @@ class Settings(BaseSettings):
     # Slice 9 guidebook enrich. Off keeps static Stay copy and no media HTTP.
     LODGING_V1_ENABLED: bool = False
     MEDIA_ENRICH_ENABLED: bool = False
+    # Planned flight sketch after save. Off keeps trip reads without a flight payload.
+    FLIGHT_PLAN_V1_ENABLED: bool = False
+    # Clustered stay stretches after save. Off keeps the Slice 9 stay list path.
+    STAY_STRETCH_V1_ENABLED: bool = False
+    # Free IP-to-city lookup. Empty disables origin resolve (flight omitted).
+    IP_GEOLOCATION_BASE_URL: str = "http://ip-api.com/json"
     # Comma list; order is fixed in code (osm, then wikimedia, then opentripmap).
     MEDIA_SOURCES: str = "osm,wikimedia,opentripmap"
     # Hosts a media URL may use (exact or dot-bounded subdomain). Default is the only host

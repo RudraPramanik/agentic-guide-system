@@ -307,6 +307,8 @@ Auth vocabulary: **None** | **Optional** | **Required** (+ ownership notes).
 | POST | `/api/v1/trips/{id}/days/{day}/stops` | Required + owner | Body `AddStopIn`; trip-edit rate limit |
 | POST | `/api/v1/trips/{id}/days/{day}/reoptimize` | Required + owner | Trip-edit rate limit |
 | GET | `/api/v1/trips/{id}/stays` | Optional + ownership | Slice 9.2. `ApiResponse<{ suggestions: LodgingSuggestion[]; fallback_used: boolean }>`. Empty when `LODGING_V1_ENABLED=false`. Suggestions are not stops; price/availability stay `unknown`; no booking URL. |
+| GET | `/api/v1/trips/{id}/flight-plan` | Optional + ownership | `ApiResponse<TripFlightPlanOut>`. Unavailable when `FLIGHT_PLAN_V1_ENABLED=false`, the trip has no start date, or IP origin cannot be resolved. Fare, flight number, and schedule stay `unknown`. No booking URL. Generate does not call this read. |
+| GET | `/api/v1/trips/{id}/stay-stretches` | Optional + ownership | `ApiResponse<TripStayStretchesOut>`. Empty when `STAY_STRETCH_V1_ENABLED=false`. One primary lodging suggestion per 10 km day stretch; price/availability stay `unknown`; stays are not stops. |
 | POST | `/api/v1/trips/{id}/stays/{place_id}/base` | Required + owner | Slice 9.3. Confirm one suggestion as trip base and reoptimize routed days. 404 when flag off or place not in current suggestions. Optional body `{ expected_version? }` + `If-Match` when canonical V2 is on. Trip-edit rate limit. |
 | GET | `/api/v1/trips/{id}/media` | Optional + ownership | Slice 9.5. `ApiResponse<{ place_id; items: PlaceMedia[] }[]>`. Routed stops only. Empty items when unresolved or `MEDIA_ENRICH_ENABLED=false`. |
 
@@ -554,6 +556,7 @@ type PlanRequest = {
   base_lat?: number | null; // trip base / route start — not the discovery anchor
   base_lng?: number | null;
   accommodation_label?: string | null; // display-only; not a Trip column
+  travel_dates?: string | null; // free-text range; unreadable supplied dates → clarification_needed
   discovery_anchor?: DiscoveryAnchorIn | null; // ignored when LOCATION_V2_ENABLED=false
   radius_km?: number | null; // ignored when flag off; clamped server-side when on
 };
@@ -585,6 +588,8 @@ type TripOut = {
   session_id: string;
   destination_id: string;
   days: number;
+  start_date?: string; // ISO date; omitted when the trip has no validated range
+  end_date?: string;
   preferences: Record<string, unknown>; // may include base_lat/base_lng
   // Present only when non-null (flag-on located trips). Absent on legacy rows.
   discovery_anchor?: Record<string, unknown>;

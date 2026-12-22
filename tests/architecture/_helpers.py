@@ -30,6 +30,8 @@ V83_FLAG_DEFAULTS: dict[str, object] = {
     "EVALUATION_JUDGE_ENABLED": False,
     "LODGING_V1_ENABLED": False,
     "MEDIA_ENRICH_ENABLED": False,
+    "FLIGHT_PLAN_V1_ENABLED": False,
+    "STAY_STRETCH_V1_ENABLED": False,
 }
 
 
@@ -294,6 +296,8 @@ def scan_g16_lodging_media_imports() -> set[str]:
                 # The destination area photo: its resolver and its read service.
                 or name == "src.geo.area"
                 or name.startswith("src.destinations.media_service")
+                or name.startswith("src.geo.airports")
+                or name.startswith("src.geo.ip_origin")
             ):
                 hits.add(rel(path))
                 break
