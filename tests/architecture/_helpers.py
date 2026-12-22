@@ -32,6 +32,7 @@ V83_FLAG_DEFAULTS: dict[str, object] = {
     "MEDIA_ENRICH_ENABLED": False,
     "FLIGHT_PLAN_V1_ENABLED": False,
     "STAY_STRETCH_V1_ENABLED": False,
+    "NUITEE_STAY_V1_ENABLED": False,
 }
 
 
@@ -298,6 +299,8 @@ def scan_g16_lodging_media_imports() -> set[str]:
                 or name.startswith("src.destinations.media_service")
                 or name.startswith("src.geo.airports")
                 or name.startswith("src.geo.ip_origin")
+                or name.startswith("src.geo.nuitee")
+                or name.startswith("src.geo.overpass")
             ):
                 hits.add(rel(path))
                 break

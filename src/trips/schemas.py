@@ -157,6 +157,11 @@ class LodgingSuggestionOut(BaseModel):
     distance_to_base_km: float
     price_status: str = "unknown"
     availability_status: str = "unknown"
+    photo_url: str | None = None
+    star_rating: float | None = None
+    price_total: float | None = None
+    price_currency: str | None = None
+    quote_kind: str = "unknown"
 
 
 class TripStaysOut(BaseModel):

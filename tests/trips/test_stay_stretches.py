@@ -130,6 +130,7 @@ async def test_nearby_days_share_one_stay_and_far_day_opens_another(
 
     user, trip, near_hotel, far_hotel = await _seed_two_stretches(db_session)
     monkeypatch.setattr(get_settings(), "STAY_STRETCH_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", False)
     mocker.patch("src.trips.service.fetch_lodging", new=AsyncMock(return_value=[]))
     token = create_access_token(user.id, user.email)
     response = await client.get(
@@ -155,3 +156,57 @@ async def test_nearby_days_share_one_stay_and_far_day_opens_another(
     ]
     assert "Near Hotel" not in names
     assert "Far Hotel" not in names
+
+
+@pytest.mark.asyncio
+async def test_stay_stretch_nuitee_primary_hotel(
+    client, db_session, monkeypatch, mocker
+) -> None:
+    from datetime import date
+
+    from src.config import get_settings
+    from src.geo.nuitee import NuiteeStay
+
+    user, trip, _near, _far = await _seed_two_stretches(db_session)
+    trip.start_date = date(2027, 1, 12)
+    trip.end_date = date(2027, 1, 15)
+    await db_session.commit()
+    monkeypatch.setattr(get_settings(), "STAY_STRETCH_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_API_KEY", "sand_test")
+    mocker.patch(
+        "src.trips.service.fetch_nuitee_stays",
+        new=AsyncMock(
+            return_value=[
+                NuiteeStay(
+                    hotel_id="lp-near",
+                    name="Sourced Near Hotel",
+                    lat=27.042,
+                    lng=88.265,
+                    photo_url="https://static.cupid.travel/hotels/near.jpg",
+                    star_rating=4,
+                    price_total=170.0,
+                    price_currency="USD",
+                    sandbox=True,
+                    available=True,
+                )
+            ]
+        ),
+    )
+    token = create_access_token(user.id, user.email)
+    response = await client.get(
+        f"/api/v1/trips/{trip.id}/stay-stretches",
+        cookies={COOKIE_SESSION: trip.session_id},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    stretches = response.json()["data"]["stretches"]
+    assert stretches[0]["stay"]["name"] == "Sourced Near Hotel"
+    assert stretches[0]["stay"]["price_total"] == 170.0
+    assert stretches[0]["stay"]["quote_kind"] == "sandbox"
+    geo = await client.get(f"/api/v1/trips/{trip.id}/geojson")
+    names = [
+        feature.get("properties", {}).get("name")
+        for feature in geo.json().get("features", [])
+    ]
+    assert "Sourced Near Hotel" not in names

@@ -6,6 +6,7 @@ Flag off, edits stay last-write-wins. Flag on, trips.version rejects a stale If-
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -21,7 +22,9 @@ from src.destinations.repository import DestinationRepository
 from src.evaluation.service import EvaluationService
 from src.geo.airports import Airport, airport_by_iata, match_origin_text, nearest_airport
 from src.geo.ip_origin import resolve_ip_origin
+from src.geo.nuitee import NuiteeStay, fetch_nuitee_stays, nuitee_enabled
 from src.geo.overpass import fetch_lodging
+from src.geo.schemas import RawPOI
 from src.location_intelligence.confidence import haversine_km
 from src.places.opening_hours import apply_hours
 from src.places.repository import PlaceRepository
@@ -140,6 +143,60 @@ def _stays_query_area(
 
 
 _STAYS_CAP = 8
+_NUITEE_OSM_PREFIX = "nuitee/"
+
+
+def _trip_stay_dates(trip: Trip) -> tuple[date | None, date | None]:
+    start = trip.start_date
+    if start is None:
+        return None, None
+    end = trip.end_date
+    if end is None:
+        end = start + timedelta(days=max(int(trip.days), 1))
+    return start, end
+
+
+def _nuitee_poi(stay: NuiteeStay) -> RawPOI:
+    tags: dict[str, Any] = {"source": "nuitee", "nuitee_id": stay.hotel_id}
+    if stay.photo_url:
+        tags["photo_url"] = stay.photo_url
+    if stay.star_rating is not None:
+        tags["star_rating"] = stay.star_rating
+    if stay.price_total is not None:
+        tags["price_total"] = stay.price_total
+        if stay.price_currency:
+            tags["price_currency"] = stay.price_currency
+        tags["price_status"] = "quoted"
+        tags["availability_status"] = "available" if stay.available else "unknown"
+        tags["quote_kind"] = "sandbox" if stay.sandbox else "live"
+    return RawPOI(
+        osm_id=stay.osm_id,
+        name=stay.name,
+        lat=stay.lat,
+        lng=stay.lng,
+        category="lodging",
+        raw_tags=tags,
+    )
+
+
+def _tag_float(tags: dict[str, Any], key: str) -> float | None:
+    value = tags.get(key)
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if number != number:
+        return None
+    return number
+
+
+def _https_photo(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    url = value.strip()
+    return url if url.startswith("https://") else None
 
 
 def _provenance_for_polyline(polyline: str | None) -> GeometryProvenance:
@@ -1227,8 +1284,18 @@ class TripService:
                 )
             else:
                 dist_cluster = dist_base
+            tags = place.tags if isinstance(place.tags, dict) else {}
+            price_total = _tag_float(tags, "price_total")
+            price_currency = tags.get("price_currency")
+            quote_kind = str(tags.get("quote_kind") or "unknown")
+            price_status = "quoted" if price_total is not None else "unknown"
+            availability = str(tags.get("availability_status") or "unknown")
+            star_rating = _tag_float(tags, "star_rating")
+            if star_rating is not None and star_rating <= 0:
+                star_rating = None
             scored.append(
                 (
+                    0 if price_total is not None else 1,
                     dist_base,
                     dist_cluster,
                     LodgingSuggestionOut(
@@ -1238,13 +1305,26 @@ class TripService:
                         lng=lng,
                         category="lodging",
                         distance_to_base_km=round(dist_base, 3),
-                        price_status="unknown",
-                        availability_status="unknown",
+                        price_status=price_status,
+                        availability_status=availability
+                        if availability in {"unknown", "available"}
+                        else "unknown",
+                        photo_url=_https_photo(tags.get("photo_url")),
+                        star_rating=star_rating,
+                        price_total=price_total,
+                        price_currency=(
+                            str(price_currency).strip()
+                            if price_total is not None and price_currency
+                            else None
+                        ),
+                        quote_kind=quote_kind
+                        if quote_kind in {"unknown", "sandbox", "live"}
+                        else "unknown",
                     ),
                 )
             )
-        scored.sort(key=lambda row: (row[0], row[1]))
-        return [row[2] for row in scored[:_STAYS_CAP]]
+        scored.sort(key=lambda row: (row[0], row[1], row[2]))
+        return [row[3] for row in scored[:_STAYS_CAP]]
 
     async def list_stays(
         self,
@@ -1271,15 +1351,9 @@ class TripService:
             trip, base_lat, base_lng
         )
 
-        place_repo = PlaceRepository(self.session)
-        lodging_count = await place_repo.count_lodging_for_destination(dest.id)
-        if lodging_count == 0:
-            pois = await fetch_lodging(center_lat, center_lng, radius_km)
-            for poi in pois:
-                await place_repo.upsert_lodging(poi, dest.id)
-            await self.session.commit()
-
-        lodging = await place_repo.list_lodging_for_destination(dest.id)
+        lodging = await self._ensure_lodging_rows(
+            trip, dest.id, center_lat, center_lng, radius_km
+        )
         suggestions = self._rank_lodging(
             lodging,
             base_lat=base_lat,
@@ -1290,6 +1364,44 @@ class TripService:
             centroids=self._day_centroids(trip),
         )
         return TripStaysOut(suggestions=suggestions, fallback_used=fallback_used)
+
+    async def _ensure_lodging_rows(
+        self,
+        trip: Trip,
+        destination_id: UUID,
+        center_lat: float,
+        center_lng: float,
+        radius_km: float,
+    ) -> list[Any]:
+        place_repo = PlaceRepository(self.session)
+        if nuitee_enabled():
+            checkin, checkout = _trip_stay_dates(trip)
+            stays = await fetch_nuitee_stays(
+                center_lat,
+                center_lng,
+                radius_km,
+                checkin=checkin,
+                checkout=checkout,
+            )
+            if stays:
+                for stay in stays:
+                    await place_repo.upsert_lodging(_nuitee_poi(stay), destination_id)
+                await self.session.commit()
+                lodging = await place_repo.list_lodging_for_destination(destination_id)
+                sourced = [
+                    place
+                    for place in lodging
+                    if str(place.osm_id).startswith(_NUITEE_OSM_PREFIX)
+                ]
+                if sourced:
+                    return sourced
+        lodging_count = await place_repo.count_lodging_for_destination(destination_id)
+        if lodging_count == 0:
+            pois = await fetch_lodging(center_lat, center_lng, radius_km)
+            for poi in pois:
+                await place_repo.upsert_lodging(poi, destination_id)
+            await self.session.commit()
+        return await place_repo.list_lodging_for_destination(destination_id)
 
     async def _load_lodging_for_trip(
         self, trip: Trip
@@ -1304,14 +1416,9 @@ class TripService:
         center_lat, center_lng, radius_km, fallback_used = _stays_query_area(
             trip, base_lat, base_lng
         )
-        place_repo = PlaceRepository(self.session)
-        lodging_count = await place_repo.count_lodging_for_destination(dest.id)
-        if lodging_count == 0:
-            pois = await fetch_lodging(center_lat, center_lng, radius_km)
-            for poi in pois:
-                await place_repo.upsert_lodging(poi, dest.id)
-            await self.session.commit()
-        lodging = await place_repo.list_lodging_for_destination(dest.id)
+        lodging = await self._ensure_lodging_rows(
+            trip, dest.id, center_lat, center_lng, radius_km
+        )
         return (
             dest,
             lodging,
