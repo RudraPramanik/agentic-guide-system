@@ -17,7 +17,7 @@
 | `docs/blueprint_final.md` (P0–P7), `docs/v2_blueprint.md` (post-P7), `docs/steps/wandr_blueprint_version8.md` (v8.3 target) | Finished build prompts. Each `step*.md` file says so at the top. |
 | `docs/FE_guide.md`, `docs/blueprint_frontend.md`, `docs/steps/blueprint_production.md`, `docs/v8.2/` | |
 
-**Last updated:** 2026-12-23 · **Phase:** post-P7 / v8.3 · **Next step:** Propose fallback model. Planned flight and stay stretches are in behind `FLIGHT_PLAN_V1_ENABLED` / `STAY_STRETCH_V1_ENABLED` (default false). Post-save Nuitée stay cards are behind `NUITEE_STAY_V1_ENABLED` (default false) and `NUITEE_API_KEY`. Optional generate `origin` and post-save `POST /trips/{id}/flight-origin` are in; dated missing origin returns `origin_needed`. Planner cache flag fingerprint is in (`TRAVEL_ENGINE` / `VALIDATOR` / `READINESS` / `CANONICAL`); shared-cache flag-mismatch gap closed; those flags still off (cells / Slice 4 / other evidence). Baseline aggregator tooling in; `measured_cells.json` empty; latency window stopped on &gt;45 s; Slice 4 unclaimed. Spend cap off. ADR-013 stay off. Public hosts stay in DNS — site `https://explorai.online` / `https://www.explorai.online`, API `https://api.explorai.online`. **Prod API cutover 2026-12-14:** image `wandr-api:cac9a79` on Oracle (Cloudflare Tunnel → `127.0.0.1:8000`; api-only deploy); Alembic through area-media migration; v8 kill-switch flags remain unset/off in `.env.production`. Parent follow-ups, separate changes: `symptoms.md` row for `generation_capacity_reached`, and the frontend copy for that error.
+**Last updated:** 2026-12-23 · **Phase:** post-P7 / v8.3 · **Next step:** Propose fallback model. Planned flight and stay stretches are in behind `FLIGHT_PLAN_V1_ENABLED` / `STAY_STRETCH_V1_ENABLED` (default false). Post-save Nuitée stay cards are behind `NUITEE_STAY_V1_ENABLED` (default false) and `NUITEE_API_KEY`. Post-save Nuitée flight facts are behind `NUITEE_FLIGHT_V1_ENABLED` (default false) and the same key. Optional generate `origin` and post-save `POST /trips/{id}/flight-origin` are in; dated missing origin returns `origin_needed`. Planner cache flag fingerprint is in (`TRAVEL_ENGINE` / `VALIDATOR` / `READINESS` / `CANONICAL`); shared-cache flag-mismatch gap closed; those flags still off (cells / Slice 4 / other evidence). Baseline aggregator tooling in; `measured_cells.json` empty; latency window stopped on &gt;45 s; Slice 4 unclaimed. Spend cap off. ADR-013 stay off. Public hosts stay in DNS — site `https://explorai.online` / `https://www.explorai.online`, API `https://api.explorai.online`. **Prod API cutover 2026-12-14:** image `wandr-api:cac9a79` on Oracle (Cloudflare Tunnel → `127.0.0.1:8000`; api-only deploy); Alembic through area-media migration; v8 kill-switch flags remain unset/off in `.env.production`. Parent follow-ups, separate changes: `symptoms.md` row for `generation_capacity_reached`, and the frontend copy for that error.
 
 ---
 
@@ -224,7 +224,7 @@ P7 done; v7 **V0–V6.1 done** + **V5 live harness gate closed** (generate-mode 
 | `src/search/sparse.py` | Pure-Python BM25-style sparse encode |
 | `src/search/places_index.py` | upsert (named vectors on V2), hybrid RRF / dense-only `search_places`, `count_indexed` |
 | `.github/workflows/ci.yml` | Phase A CI — pytest on PostGIS + prod Dockerfile build; no registry/deploy |
-| `src/geo/*` | geocoder, overpass (widened tags), `places.fetch_destination_pois` facade, opentripmap, geoapify_places, osrm (`get_route` live-first; public `estimate_route` never HTTP), `nuitee.fetch_nuitee_stays` (post-save hotel list/rates; fail-soft `[]`) |
+| `src/geo/*` | geocoder, overpass (widened tags), `places.fetch_destination_pois` facade, opentripmap, geoapify_places, osrm (`get_route` live-first; public `estimate_route` never HTTP), `nuitee.fetch_nuitee_stays` (post-save hotel list/rates; fail-soft `[]`), `nuitee.fetch_nuitee_flights` (post-save flight rates; fail-soft `None`) |
 | `src/trips/models.py` | Trip / TripPlace / TripEditEvent (+ `Trip.places` / `TripPlace.place` relationships for eager load) |
 | `src/trips/exceptions.py` | `TripNotFoundError`, `TripForbiddenError`, `TripAlreadyClaimedError` (409), `TripEditValidationError` (422), `TripStopConflictError` (409), `TripStopNotFoundError` (404) |
 | `src/trips/schemas.py` | `TripOut` / `TripPlaceOut`; `ReorderStopsIn` / `AddStopIn` |
@@ -279,9 +279,9 @@ trips HTTP CRUD + GeoJSON/claim **real** (P6.3); planner **HTTP SSE** `/planner/
 | POST | `/api/v1/trips/{id}/days/{day}/stops` | Required + owner + `rate_limit_trip_edit` |
 | POST | `/api/v1/trips/{id}/days/{day}/reoptimize` | Required + owner + `rate_limit_trip_edit` |
 | GET | `/api/v1/trips/{id}/stays` | Optional + ownership (empty when `LODGING_V1_ENABLED=false`; Nuitée when `NUITEE_STAY_V1_ENABLED` and key are set) |
-| GET | `/api/v1/trips/{id}/flight-plan` | Optional + ownership (unavailable when `FLIGHT_PLAN_V1_ENABLED=false`; dated missing origin sets `origin_needed`) |
+| GET | `/api/v1/trips/{id}/flight-plan` | Optional + ownership (unavailable when `FLIGHT_PLAN_V1_ENABLED=false`; dated missing origin sets `origin_needed`; sourced fare and schedule when `NUITEE_FLIGHT_V1_ENABLED` and key are set) |
 | POST | `/api/v1/trips/{id}/flight-origin` | Optional + ownership (stores typed origin; flag off → 422) |
-| GET | `/api/v1/trips/{id}/stay-stretches` | Optional + ownership (empty when `STAY_STRETCH_V1_ENABLED=false`; sourced stay cards when Nuitée is on) |
+| GET | `/api/v1/trips/{id}/stay-stretches` | Optional + ownership (empty when `STAY_STRETCH_V1_ENABLED=false`; up to three ranked stay picks per stretch; sourced stay cards when Nuitée is on) |
 
 ---
 

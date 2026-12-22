@@ -16,6 +16,13 @@ from src.geo.ip_origin import IpOrigin
 from src.trips.models import Trip, TripStatus
 
 
+@pytest.fixture(autouse=True)
+def _disable_nuitee_flights(monkeypatch) -> None:
+    from src.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "NUITEE_FLIGHT_V1_ENABLED", False)
+
+
 async def _seed(db_session, *, start: date | None, end: date | None) -> tuple[User, Trip]:
     user = User(
         email=f"flight-{uuid.uuid4().hex[:8]}@example.com",
@@ -217,3 +224,96 @@ async def test_bad_origin_write_does_not_invent_airport(
     assert response.status_code == 422
     await db_session.refresh(trip)
     assert trip.origin_iata is None
+
+
+@pytest.mark.asyncio
+async def test_flight_plan_uses_sourced_nuitee_facts(
+    client, db_session, monkeypatch, mocker
+) -> None:
+    from src.config import get_settings
+    from src.geo.nuitee import NuiteeFlightLeg, NuiteeFlightQuote
+
+    user, trip = await _seed(
+        db_session, start=date(2027, 1, 12), end=date(2027, 1, 15)
+    )
+    trip.origin_city = "Dhaka"
+    trip.origin_iata = "DAC"
+    await db_session.commit()
+    monkeypatch.setattr(get_settings(), "FLIGHT_PLAN_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_FLIGHT_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_API_KEY", "prod_test")
+    mocker.patch(
+        "src.trips.service.fetch_nuitee_flights",
+        new=AsyncMock(
+            return_value=NuiteeFlightQuote(
+                fare_total=390.45,
+                fare_currency="USD",
+                outbound=NuiteeFlightLeg(
+                    flight_number="AI 2228 / AI 123",
+                    airline="Air India",
+                    departure_at="2027-01-12T15:45:00",
+                    arrival_at="2027-01-13T10:00:00",
+                    connection_airports=("DEL",),
+                    connection_status="connecting",
+                ),
+                inbound=NuiteeFlightLeg(
+                    flight_number="AI 456 / AI 2229",
+                    airline="Air India",
+                    departure_at="2027-01-15T19:55:00",
+                    arrival_at="2027-01-16T14:00:00",
+                    connection_airports=("DEL",),
+                    connection_status="connecting",
+                ),
+            )
+        ),
+    )
+    token = create_access_token(user.id, user.email)
+    response = await client.get(
+        f"/api/v1/trips/{trip.id}/flight-plan",
+        cookies={COOKIE_SESSION: trip.session_id},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["fare_total"] == 390.45
+    assert data["fare_currency"] == "USD"
+    assert data["fare_status"] == "quoted"
+    assert data["flight_number_status"] == "known"
+    assert data["schedule_status"] == "known"
+    assert data["outbound"]["flight_number"] == "AI 2228 / AI 123"
+    assert data["outbound"]["airline"] == "Air India"
+    assert data["outbound"]["connection_airports"] == ["DEL"]
+    assert "offer" not in data
+    assert "booking" not in data
+
+
+@pytest.mark.asyncio
+async def test_flight_plan_empty_nuitee_keeps_unknown_copy(
+    client, db_session, monkeypatch, mocker
+) -> None:
+    from src.config import get_settings
+
+    user, trip = await _seed(
+        db_session, start=date(2027, 1, 12), end=date(2027, 1, 15)
+    )
+    trip.origin_city = "Dhaka"
+    trip.origin_iata = "DAC"
+    await db_session.commit()
+    monkeypatch.setattr(get_settings(), "FLIGHT_PLAN_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_FLIGHT_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_API_KEY", "prod_test")
+    mocker.patch(
+        "src.trips.service.fetch_nuitee_flights", new=AsyncMock(return_value=None)
+    )
+    token = create_access_token(user.id, user.email)
+    response = await client.get(
+        f"/api/v1/trips/{trip.id}/flight-plan",
+        cookies={COOKIE_SESSION: trip.session_id},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["available"] is True
+    assert data["fare_status"] == "unknown"
+    assert data["fare_total"] is None
+    assert data["outbound"]["origin_iata"] == "DAC"

@@ -38,6 +38,7 @@ CACHE_FLAG_EXEMPTIONS: dict[str, str] = {
     "FLIGHT_PLAN_V1_ENABLED": "post-save flight sketch; not generate itinerary cache shape",
     "STAY_STRETCH_V1_ENABLED": "post-save stay stretches; not generate itinerary cache shape",
     "NUITEE_STAY_V1_ENABLED": "post-save Nuitée stay cards; not generate itinerary cache shape",
+    "NUITEE_FLIGHT_V1_ENABLED": "post-save Nuitée flight facts; not generate itinerary cache shape",
     "RUN_TRACKING_ENABLED": "planner run rows only",
     "EVALUATION_JUDGE_ENABLED": "offline judge; not generate path",
     "DAILY_SPEND_CAP_ENABLED": "spend gate; not itinerary shape",

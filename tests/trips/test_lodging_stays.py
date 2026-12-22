@@ -276,6 +276,56 @@ async def test_list_stays_nuitee_sourced_card(
 
 
 @pytest.mark.asyncio
+async def test_list_stays_nuitee_live_quote(
+    client, db_session, monkeypatch, mocker
+) -> None:
+    from datetime import date
+
+    from src.config import get_settings
+    from src.geo.nuitee import NuiteeStay
+
+    user, _dest, trip, _hotel = await _seed(db_session)
+    trip.start_date = date(2027, 1, 12)
+    trip.end_date = date(2027, 1, 15)
+    await db_session.commit()
+    monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_API_KEY", "prod_test")
+    mocker.patch(
+        "src.trips.service.fetch_nuitee_stays",
+        new=AsyncMock(
+            return_value=[
+                NuiteeStay(
+                    hotel_id="lp5ac56",
+                    name="Sterling Darjeeling",
+                    lat=27.042,
+                    lng=88.265,
+                    photo_url="https://static.cupid.travel/hotels/54491262.jpg",
+                    star_rating=4,
+                    price_total=182.08,
+                    price_currency="USD",
+                    sandbox=False,
+                    available=True,
+                )
+            ]
+        ),
+    )
+    token = create_access_token(user.id, user.email)
+    response = await client.get(
+        f"/api/v1/trips/{trip.id}/stays",
+        cookies={COOKIE_SESSION: trip.session_id},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    suggestions = response.json()["data"]["suggestions"]
+    sourced = [row for row in suggestions if row["name"] == "Sterling Darjeeling"]
+    assert len(sourced) == 1
+    assert sourced[0]["price_total"] == 182.08
+    assert sourced[0]["quote_kind"] == "live"
+    assert sourced[0]["price_status"] == "quoted"
+
+
+@pytest.mark.asyncio
 async def test_list_stays_nuitee_miss_falls_back_to_osm(
     client, db_session, monkeypatch, mocker
 ) -> None:

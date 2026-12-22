@@ -33,6 +33,7 @@ V83_FLAG_DEFAULTS: dict[str, object] = {
     "FLIGHT_PLAN_V1_ENABLED": False,
     "STAY_STRETCH_V1_ENABLED": False,
     "NUITEE_STAY_V1_ENABLED": False,
+    "NUITEE_FLIGHT_V1_ENABLED": False,
 }
 
 

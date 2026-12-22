@@ -305,6 +305,10 @@ class Settings(BaseSettings):
     NUITEE_LIST_TIMEOUT_SECONDS: float = Field(default=8.0, gt=0, le=20.0)
     NUITEE_RATES_TIMEOUT_SECONDS: float = Field(default=12.0, gt=0, le=20.0)
     NUITEE_DEFAULT_ADULTS: int = Field(default=2, ge=1, le=8)
+    # Post-save Nuitée flight facts. Off keeps the route card with unknown fare copy.
+    NUITEE_FLIGHT_V1_ENABLED: bool = False
+    NUITEE_FLIGHT_TIMEOUT_SECONDS: float = Field(default=20.0, gt=0, le=30.0)
+    NUITEE_FLIGHT_ADULTS: int = Field(default=1, ge=1, le=8)
     # Free IP-to-city lookup. Empty disables origin resolve (flight omitted).
     IP_GEOLOCATION_BASE_URL: str = "http://ip-api.com/json"
     # Comma list; order is fixed in code (osm, then wikimedia, then opentripmap).
