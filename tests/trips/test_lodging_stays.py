@@ -107,6 +107,7 @@ async def test_list_stays_returns_unknown_price(
 
     user, _dest, trip, hotel = await _seed(db_session)
     monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", False)
     mocker.patch("src.trips.service.fetch_lodging", new=AsyncMock(return_value=[]))
     token = create_access_token(user.id, user.email)
     response = await client.get(
@@ -120,7 +121,9 @@ async def test_list_stays_returns_unknown_price(
     assert suggestions[0]["place_id"] == str(hotel.id)
     assert suggestions[0]["price_status"] == "unknown"
     assert suggestions[0]["availability_status"] == "unknown"
+    assert suggestions[0].get("price_total") is None
     assert "booking" not in suggestions[0]
+    assert "offerId" not in suggestions[0]
 
 
 @pytest.mark.asyncio
@@ -131,6 +134,7 @@ async def test_list_stays_suggestion_not_a_stop(
 
     user, _dest, trip, hotel = await _seed(db_session)
     monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", False)
     mocker.patch("src.trips.service.fetch_lodging", new=AsyncMock(return_value=[]))
     token = create_access_token(user.id, user.email)
     stays = await client.get(
@@ -172,6 +176,7 @@ async def test_confirm_base_updates_preferences(
 
     user, _dest, trip, hotel = await _seed(db_session)
     monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", False)
     mocker.patch("src.trips.service.fetch_lodging", new=AsyncMock(return_value=[]))
     mocker.patch.object(TripService, "_validate_full_trip", lambda *a, **k: None)
 
@@ -198,6 +203,7 @@ async def test_confirm_unknown_place_404(
 
     user, _dest, trip, _hotel = await _seed(db_session)
     monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", False)
     mocker.patch("src.trips.service.fetch_lodging", new=AsyncMock(return_value=[]))
     token = create_access_token(user.id, user.email)
     response = await client.post(
@@ -207,3 +213,139 @@ async def test_confirm_unknown_place_404(
         json={},
     )
     assert response.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_list_stays_nuitee_sourced_card(
+    client, db_session, monkeypatch, mocker
+) -> None:
+    from datetime import date
+
+    from src.config import get_settings
+    from src.geo.nuitee import NuiteeStay
+
+    user, _dest, trip, _hotel = await _seed(db_session)
+    trip.start_date = date(2027, 1, 12)
+    trip.end_date = date(2027, 1, 15)
+    await db_session.commit()
+    monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_API_KEY", "sand_test")
+    mocker.patch(
+        "src.trips.service.fetch_nuitee_stays",
+        new=AsyncMock(
+            return_value=[
+                NuiteeStay(
+                    hotel_id="lp5ac56",
+                    name="Sterling Darjeeling",
+                    lat=27.042,
+                    lng=88.265,
+                    photo_url="https://static.cupid.travel/hotels/54491262.jpg",
+                    star_rating=4,
+                    price_total=168.09,
+                    price_currency="USD",
+                    sandbox=True,
+                    available=True,
+                )
+            ]
+        ),
+    )
+    fetch_osm = mocker.patch(
+        "src.trips.service.fetch_lodging", new=AsyncMock(return_value=[])
+    )
+    token = create_access_token(user.id, user.email)
+    response = await client.get(
+        f"/api/v1/trips/{trip.id}/stays",
+        cookies={COOKIE_SESSION: trip.session_id},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    suggestions = response.json()["data"]["suggestions"]
+    sourced = [row for row in suggestions if row["name"] == "Sterling Darjeeling"]
+    assert len(sourced) == 1
+    card = sourced[0]
+    assert card["place_id"]
+    assert card["photo_url"] == "https://static.cupid.travel/hotels/54491262.jpg"
+    assert card["star_rating"] == 4
+    assert card["price_total"] == 168.09
+    assert card["price_currency"] == "USD"
+    assert card["price_status"] == "quoted"
+    assert card["quote_kind"] == "sandbox"
+    assert "booking" not in card
+    fetch_osm.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_list_stays_nuitee_live_quote(
+    client, db_session, monkeypatch, mocker
+) -> None:
+    from datetime import date
+
+    from src.config import get_settings
+    from src.geo.nuitee import NuiteeStay
+
+    user, _dest, trip, _hotel = await _seed(db_session)
+    trip.start_date = date(2027, 1, 12)
+    trip.end_date = date(2027, 1, 15)
+    await db_session.commit()
+    monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_API_KEY", "prod_test")
+    mocker.patch(
+        "src.trips.service.fetch_nuitee_stays",
+        new=AsyncMock(
+            return_value=[
+                NuiteeStay(
+                    hotel_id="lp5ac56",
+                    name="Sterling Darjeeling",
+                    lat=27.042,
+                    lng=88.265,
+                    photo_url="https://static.cupid.travel/hotels/54491262.jpg",
+                    star_rating=4,
+                    price_total=182.08,
+                    price_currency="USD",
+                    sandbox=False,
+                    available=True,
+                )
+            ]
+        ),
+    )
+    token = create_access_token(user.id, user.email)
+    response = await client.get(
+        f"/api/v1/trips/{trip.id}/stays",
+        cookies={COOKIE_SESSION: trip.session_id},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    suggestions = response.json()["data"]["suggestions"]
+    sourced = [row for row in suggestions if row["name"] == "Sterling Darjeeling"]
+    assert len(sourced) == 1
+    assert sourced[0]["price_total"] == 182.08
+    assert sourced[0]["quote_kind"] == "live"
+    assert sourced[0]["price_status"] == "quoted"
+
+
+@pytest.mark.asyncio
+async def test_list_stays_nuitee_miss_falls_back_to_osm(
+    client, db_session, monkeypatch, mocker
+) -> None:
+    from src.config import get_settings
+
+    user, _dest, trip, hotel = await _seed(db_session)
+    monkeypatch.setattr(get_settings(), "LODGING_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_STAY_V1_ENABLED", True)
+    monkeypatch.setattr(get_settings(), "NUITEE_API_KEY", "sand_test")
+    mocker.patch(
+        "src.trips.service.fetch_nuitee_stays", new=AsyncMock(return_value=[])
+    )
+    mocker.patch("src.trips.service.fetch_lodging", new=AsyncMock(return_value=[]))
+    token = create_access_token(user.id, user.email)
+    response = await client.get(
+        f"/api/v1/trips/{trip.id}/stays",
+        cookies={COOKIE_SESSION: trip.session_id},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 200
+    suggestions = response.json()["data"]["suggestions"]
+    assert suggestions[0]["place_id"] == str(hotel.id)
+    assert suggestions[0]["price_status"] == "unknown"

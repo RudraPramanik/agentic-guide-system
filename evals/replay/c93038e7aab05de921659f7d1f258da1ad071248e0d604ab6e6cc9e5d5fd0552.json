@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\":[{\"day\":1,\"title\":\"Darjeeling Day of Culture and Nature\",\"narrative\":\"A full day exploring Darjeeling’s mix of scenic viewpoints, historic museums, lush parks, and vibrant street food stalls, blending cultural heritage with natural beauty and local flavors.\"}]}",
+  "usage": {
+    "prompt_tokens": 1380,
+    "completion_tokens": 2009,
+    "total_tokens": 3389
+  },
+  "retry_count": 0
+}

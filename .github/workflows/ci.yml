@@ -4,13 +4,13 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, master, v8]
   pull_request:
-    branches: [main]
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       postgres:
         # PostGIS required: tests/conftest.py CREATE EXTENSION postgis on wandr_test
@@ -30,7 +30,8 @@ jobs:
       SECRET_KEY: ci-test-secret-not-for-prod
       DATABASE_URL: postgresql+asyncpg://wandr:wandr@localhost:5432/wandr
       NOMINATIM_USER_AGENT: wandr-ci-tests
-      LLM_API_KEY: ""
+      # Mocked gateway tests still refuse an empty key before LiteLLM.
+      LLM_API_KEY: ci-test-key-not-for-prod
       REDIS_URL: ""
       LANGFUSE_PUBLIC_KEY: ""
       LANGFUSE_SECRET_KEY: ""
@@ -53,6 +54,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Apply migrations
+        run: alembic upgrade head
+
       - name: Run architecture guardrails
         run: pytest tests/architecture -v
 
@@ -69,6 +73,7 @@ jobs:
 
   eval-gate:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     services:
       postgres:
         image: postgis/postgis:16-3.4
@@ -92,11 +97,14 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://wandr:wandr@localhost:5432/wandr
       NOMINATIM_USER_AGENT: wandr-ci-evals
       LLM_API_KEY: ""
+      LLM_MODEL: nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b
       LLM_REPLAY_MODE: replay
       REDIS_URL: ""
       LANGFUSE_PUBLIC_KEY: ""
       LANGFUSE_SECRET_KEY: ""
       QDRANT_URL: http://localhost:6335
+      QDRANT_PLACES_COLLECTION: places_v2
+      QDRANT_PLACES_COLLECTION_V2: places_v2
     steps:
       - uses: actions/checkout@v4
 
@@ -114,6 +122,15 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      - name: Apply migrations
+        run: alembic upgrade head
+
+      - name: Restore Darjeeling eval catalog
+        run: python scripts/restore_eval_catalog.py --destination darjeeling
+
+      - name: Index Darjeeling places
+        run: python scripts/index_places.py --destination Darjeeling
 
       - name: Replay golden gate
         run: python scripts/run_evals.py --destination darjeeling --replay

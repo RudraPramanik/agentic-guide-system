@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Arrival & Mountain Views\", \"narrative\": \"After a scenic drive through winding hill roads, I arrived in Darjeeling and checked into a colonial-era hotel. The afternoon was spent exploring the nearby Mall Road, soaking in panoramic views of the Kanchenjunga range, and enjoying the cool mountain air while browsing local shops and cafes.\"}]}",
+  "usage": {
+    "prompt_tokens": 1988,
+    "completion_tokens": 1116,
+    "total_tokens": 3104
+  },
+  "retry_count": 0
+}

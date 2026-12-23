@@ -4,8 +4,8 @@
   "content": "{\n  \"days\": 3,\n  \"budget\": \"mid\",\n  \"interests\": [\"cultural heritage\"],\n  \"include_offbeat\": false,\n  \"include_trekking\": false\n}",
   "usage": {
     "prompt_tokens": 67,
-    "completion_tokens": 1132,
-    "total_tokens": 1199
+    "completion_tokens": 988,
+    "total_tokens": 1055
   },
   "retry_count": 0
 }

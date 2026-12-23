@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Day 1: Viewpoints, Museums & Flavors\", \"narrative\": \"Day 1 in Darjeeling features a mix of scenic viewpoints, museums, and local experiences. Visit Gombu Rock for elevated views, then explore cultural and historical collections at Deshbandu Museum, Himalayan Mountaineering Institute, Natural history museum, and Druk museum. Finish the day with vibrant Street Food Stalls offering regional flavors.\"}]}",
+  "usage": {
+    "prompt_tokens": 1384,
+    "completion_tokens": 1750,
+    "total_tokens": 3134
+  },
+  "retry_count": 0
+}

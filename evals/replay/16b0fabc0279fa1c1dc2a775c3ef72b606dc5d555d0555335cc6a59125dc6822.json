@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Day 1: Darjeeling Highlands\", \"narrative\": \"Begin with a panoramic viewpoint showcasing the region's natural beauty, then step into a museum exploring local history and cultural figures. Proceed to a historic site marking important regional connections, pay homage at a memorial honoring a legendary mountaineer, and conclude at another museum preserving the area's artistic and familial heritage.\"}]}",
+  "usage": {
+    "prompt_tokens": 1407,
+    "completion_tokens": 1942,
+    "total_tokens": 3349
+  },
+  "retry_count": 0
+}

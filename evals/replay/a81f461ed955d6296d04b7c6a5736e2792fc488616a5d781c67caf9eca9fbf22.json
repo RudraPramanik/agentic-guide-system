@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Sunrise and heritage exploration\", \"narrative\": \"The first day begins with early morning views and a journey through historic sites, offering a mix of natural grandeur and cultural immersion before moving into the heart of the town.\"}, {\"day\": 2, \"title\": \"Peaks, monasteries, and local flavors\", \"narrative\": \"The second day winds through elevated viewpoints and spiritual sites, with opportunities to experience local traditions and cuisine amid breathtaking mountain scenery.\"}, {\"day\": 3, \"title\": \"Leisure and departure\", \"narrative\": \"The final day allows for relaxed exploration of markets and scenic paths, providing a gentle conclusion to the trip before travel arrangements begin.\"}]}",
+  "usage": {
+    "prompt_tokens": 1993,
+    "completion_tokens": 2802,
+    "total_tokens": 4795
+  },
+  "retry_count": 0
+}

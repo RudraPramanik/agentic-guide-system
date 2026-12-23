@@ -1,0 +1,17 @@
+{
+  "operation": "chat_with_tools",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": null,
+  "tool_calls": [
+    {
+      "name": "search_places",
+      "arguments_json": "{\"query\": \"Tiger Hill Darjeeling sunrise photography viewpoint\"}"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 739,
+    "completion_tokens": 459,
+    "total_tokens": 1198
+  },
+  "retry_count": 0
+}

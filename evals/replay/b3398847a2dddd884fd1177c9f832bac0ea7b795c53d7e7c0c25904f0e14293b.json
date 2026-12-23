@@ -4,8 +4,8 @@
   "content": "{\n  \"days\": 3,\n  \"budget\": \"mid\",\n  \"interests\": [\"Batasia Loop\"],\n  \"include_offbeat\": false,\n  \"include_trekking\": false\n}",
   "usage": {
     "prompt_tokens": 70,
-    "completion_tokens": 1286,
-    "total_tokens": 1356
+    "completion_tokens": 1482,
+    "total_tokens": 1552
   },
   "retry_count": 0
 }

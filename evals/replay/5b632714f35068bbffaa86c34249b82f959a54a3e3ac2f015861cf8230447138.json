@@ -5,13 +5,13 @@
   "tool_calls": [
     {
       "name": "search_places",
-      "arguments_json": "{\"query\": \"Batasia Loop\", \"top_k\": 10}"
+      "arguments_json": "{\"query\": \"Batasia Loop\"}"
     }
   ],
   "usage": {
-    "prompt_tokens": 731,
-    "completion_tokens": 270,
-    "total_tokens": 1001
+    "prompt_tokens": 730,
+    "completion_tokens": 311,
+    "total_tokens": 1041
   },
   "retry_count": 0
 }

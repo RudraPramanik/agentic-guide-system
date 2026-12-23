@@ -6,6 +6,7 @@ Flag off, edits stay last-write-wins. Flag on, trips.version rejects a stale If-
 from __future__ import annotations
 
 from collections import defaultdict
+from datetime import date, timedelta
 from typing import Any
 from uuid import UUID
 
@@ -21,7 +22,17 @@ from src.destinations.repository import DestinationRepository
 from src.evaluation.service import EvaluationService
 from src.geo.airports import Airport, airport_by_iata, match_origin_text, nearest_airport
 from src.geo.ip_origin import resolve_ip_origin
+from src.geo.nuitee import (
+    NuiteeFlightLeg,
+    NuiteeFlightQuote,
+    NuiteeStay,
+    fetch_nuitee_flights,
+    fetch_nuitee_stays,
+    nuitee_enabled,
+    nuitee_flight_enabled,
+)
 from src.geo.overpass import fetch_lodging
+from src.geo.schemas import RawPOI
 from src.location_intelligence.confidence import haversine_km
 from src.places.opening_hours import apply_hours
 from src.places.repository import PlaceRepository
@@ -140,6 +151,60 @@ def _stays_query_area(
 
 
 _STAYS_CAP = 8
+_NUITEE_OSM_PREFIX = "nuitee/"
+
+
+def _trip_stay_dates(trip: Trip) -> tuple[date | None, date | None]:
+    start = trip.start_date
+    if start is None:
+        return None, None
+    end = trip.end_date
+    if end is None:
+        end = start + timedelta(days=max(int(trip.days), 1))
+    return start, end
+
+
+def _nuitee_poi(stay: NuiteeStay) -> RawPOI:
+    tags: dict[str, Any] = {"source": "nuitee", "nuitee_id": stay.hotel_id}
+    if stay.photo_url:
+        tags["photo_url"] = stay.photo_url
+    if stay.star_rating is not None:
+        tags["star_rating"] = stay.star_rating
+    if stay.price_total is not None:
+        tags["price_total"] = stay.price_total
+        if stay.price_currency:
+            tags["price_currency"] = stay.price_currency
+        tags["price_status"] = "quoted"
+        tags["availability_status"] = "available" if stay.available else "unknown"
+        tags["quote_kind"] = "sandbox" if stay.sandbox else "live"
+    return RawPOI(
+        osm_id=stay.osm_id,
+        name=stay.name,
+        lat=stay.lat,
+        lng=stay.lng,
+        category="lodging",
+        raw_tags=tags,
+    )
+
+
+def _tag_float(tags: dict[str, Any], key: str) -> float | None:
+    value = tags.get(key)
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if number != number:
+        return None
+    return number
+
+
+def _https_photo(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    url = value.strip()
+    return url if url.startswith("https://") else None
 
 
 def _provenance_for_polyline(polyline: str | None) -> GeometryProvenance:
@@ -1213,6 +1278,7 @@ class TripService:
         center_lng: float,
         radius_km: float,
         centroids: list[tuple[float, float]],
+        cap: int | None = _STAYS_CAP,
     ) -> list[LodgingSuggestionOut]:
         scored: list[tuple[float, float, LodgingSuggestionOut]] = []
         for place in places:
@@ -1227,8 +1293,18 @@ class TripService:
                 )
             else:
                 dist_cluster = dist_base
+            tags = place.tags if isinstance(place.tags, dict) else {}
+            price_total = _tag_float(tags, "price_total")
+            price_currency = tags.get("price_currency")
+            quote_kind = str(tags.get("quote_kind") or "unknown")
+            price_status = "quoted" if price_total is not None else "unknown"
+            availability = str(tags.get("availability_status") or "unknown")
+            star_rating = _tag_float(tags, "star_rating")
+            if star_rating is not None and star_rating <= 0:
+                star_rating = None
             scored.append(
                 (
+                    0 if price_total is not None else 1,
                     dist_base,
                     dist_cluster,
                     LodgingSuggestionOut(
@@ -1238,13 +1314,29 @@ class TripService:
                         lng=lng,
                         category="lodging",
                         distance_to_base_km=round(dist_base, 3),
-                        price_status="unknown",
-                        availability_status="unknown",
+                        price_status=price_status,
+                        availability_status=availability
+                        if availability in {"unknown", "available"}
+                        else "unknown",
+                        photo_url=_https_photo(tags.get("photo_url")),
+                        star_rating=star_rating,
+                        price_total=price_total,
+                        price_currency=(
+                            str(price_currency).strip()
+                            if price_total is not None and price_currency
+                            else None
+                        ),
+                        quote_kind=quote_kind
+                        if quote_kind in {"unknown", "sandbox", "live"}
+                        else "unknown",
                     ),
                 )
             )
-        scored.sort(key=lambda row: (row[0], row[1]))
-        return [row[2] for row in scored[:_STAYS_CAP]]
+        scored.sort(key=lambda row: (row[0], row[1], row[2]))
+        ranked = [row[3] for row in scored]
+        if cap is None:
+            return ranked
+        return ranked[:cap]
 
     async def list_stays(
         self,
@@ -1271,15 +1363,9 @@ class TripService:
             trip, base_lat, base_lng
         )
 
-        place_repo = PlaceRepository(self.session)
-        lodging_count = await place_repo.count_lodging_for_destination(dest.id)
-        if lodging_count == 0:
-            pois = await fetch_lodging(center_lat, center_lng, radius_km)
-            for poi in pois:
-                await place_repo.upsert_lodging(poi, dest.id)
-            await self.session.commit()
-
-        lodging = await place_repo.list_lodging_for_destination(dest.id)
+        lodging = await self._ensure_lodging_rows(
+            trip, dest.id, center_lat, center_lng, radius_km
+        )
         suggestions = self._rank_lodging(
             lodging,
             base_lat=base_lat,
@@ -1290,6 +1376,45 @@ class TripService:
             centroids=self._day_centroids(trip),
         )
         return TripStaysOut(suggestions=suggestions, fallback_used=fallback_used)
+
+    async def _ensure_lodging_rows(
+        self,
+        trip: Trip,
+        destination_id: UUID,
+        center_lat: float,
+        center_lng: float,
+        radius_km: float,
+    ) -> list[Any]:
+        place_repo = PlaceRepository(self.session)
+        if nuitee_enabled():
+            checkin, checkout = _trip_stay_dates(trip)
+            stays = await fetch_nuitee_stays(
+                center_lat,
+                center_lng,
+                radius_km,
+                checkin=checkin,
+                checkout=checkout,
+            )
+            if stays:
+                sourced_ids = {stay.osm_id for stay in stays}
+                for stay in stays:
+                    await place_repo.upsert_lodging(_nuitee_poi(stay), destination_id)
+                await self.session.commit()
+                lodging = await place_repo.list_lodging_for_destination(destination_id)
+                sourced = [
+                    place
+                    for place in lodging
+                    if str(place.osm_id) in sourced_ids
+                ]
+                if sourced:
+                    return sourced
+        lodging_count = await place_repo.count_lodging_for_destination(destination_id)
+        if lodging_count == 0:
+            pois = await fetch_lodging(center_lat, center_lng, radius_km)
+            for poi in pois:
+                await place_repo.upsert_lodging(poi, destination_id)
+            await self.session.commit()
+        return await place_repo.list_lodging_for_destination(destination_id)
 
     async def _load_lodging_for_trip(
         self, trip: Trip
@@ -1304,14 +1429,9 @@ class TripService:
         center_lat, center_lng, radius_km, fallback_used = _stays_query_area(
             trip, base_lat, base_lng
         )
-        place_repo = PlaceRepository(self.session)
-        lodging_count = await place_repo.count_lodging_for_destination(dest.id)
-        if lodging_count == 0:
-            pois = await fetch_lodging(center_lat, center_lng, radius_km)
-            for poi in pois:
-                await place_repo.upsert_lodging(poi, dest.id)
-            await self.session.commit()
-        lodging = await place_repo.list_lodging_for_destination(dest.id)
+        lodging = await self._ensure_lodging_rows(
+            trip, dest.id, center_lat, center_lng, radius_km
+        )
         return (
             dest,
             lodging,
@@ -1380,6 +1500,17 @@ class TripService:
                 origin_iata=dest_airport.iata,
                 destination_iata=origin_airport.iata,
             )
+        quote = None
+        if nuitee_flight_enabled():
+            quote = await fetch_nuitee_flights(
+                origin_airport.iata,
+                dest_airport.iata,
+                trip.start_date,
+                trip.end_date,
+            )
+        outbound, inbound, fare_total, fare_currency, fare_status, number_status, schedule_status = (
+            self._apply_flight_quote(outbound, inbound, quote)
+        )
         return TripFlightPlanOut(
             available=True,
             enabled=True,
@@ -1389,6 +1520,70 @@ class TripService:
             destination_airport=self._airport_out(dest_airport),
             outbound=outbound,
             inbound=inbound,
+            fare_status=fare_status,
+            flight_number_status=number_status,
+            schedule_status=schedule_status,
+            fare_total=fare_total,
+            fare_currency=fare_currency,
+        )
+
+    def _apply_flight_quote(
+        self,
+        outbound: FlightLegOut,
+        inbound: FlightLegOut | None,
+        quote: NuiteeFlightQuote | None,
+    ) -> tuple[
+        FlightLegOut,
+        FlightLegOut | None,
+        float | None,
+        str | None,
+        str,
+        str,
+        str,
+    ]:
+        if quote is None:
+            return outbound, inbound, None, None, "unknown", "unknown", "unknown"
+        outbound = self._leg_with_quote(outbound, quote.outbound)
+        if inbound is not None:
+            inbound = self._leg_with_quote(inbound, quote.inbound)
+        fare_total = quote.fare_total
+        fare_currency = quote.fare_currency if fare_total is not None else None
+        fare_status = "quoted" if fare_total is not None else "unknown"
+        numbered = bool(
+            (outbound.flight_number if outbound is not None else None)
+            or (inbound.flight_number if inbound is not None else None)
+        )
+        scheduled = bool(
+            (outbound.departure_at if outbound is not None else None)
+            or (outbound.arrival_at if outbound is not None else None)
+            or (inbound.departure_at if inbound is not None else None)
+            or (inbound.arrival_at if inbound is not None else None)
+        )
+        return (
+            outbound,
+            inbound,
+            fare_total,
+            fare_currency,
+            fare_status,
+            "known" if numbered else "unknown",
+            "known" if scheduled else "unknown",
+        )
+
+    def _leg_with_quote(
+        self, leg: FlightLegOut, sourced: NuiteeFlightLeg | None
+    ) -> FlightLegOut:
+        if sourced is None:
+            return leg
+        return FlightLegOut(
+            date=leg.date,
+            origin_iata=leg.origin_iata,
+            destination_iata=leg.destination_iata,
+            connection_status=sourced.connection_status or leg.connection_status,
+            connection_airports=list(sourced.connection_airports),
+            flight_number=sourced.flight_number,
+            airline=sourced.airline,
+            departure_at=sourced.departure_at,
+            arrival_at=sourced.arrival_at,
         )
 
     async def set_flight_origin(
@@ -1427,6 +1622,48 @@ class TripService:
             client_ip=client_ip,
         )
 
+    def _stretch_stays_for_centroid(
+        self,
+        lodging: list[Any],
+        *,
+        lat: float,
+        lng: float,
+        base_lat: float,
+        base_lng: float,
+        center_lat: float,
+        center_lng: float,
+        radius_km: float,
+    ) -> list[LodgingSuggestionOut]:
+        ranked = self._rank_lodging(
+            lodging,
+            base_lat=lat,
+            base_lng=lng,
+            center_lat=center_lat,
+            center_lng=center_lng,
+            radius_km=radius_km,
+            centroids=[(lat, lng)],
+            cap=None,
+        )
+        picks = ranked[:3]
+        priced = [row for row in ranked if row.price_total is not None]
+        if priced:
+            cheapest = min(priced, key=lambda row: float(row.price_total or 0))
+            if all(row.place_id != cheapest.place_id for row in picks):
+                if picks:
+                    picks[-1] = cheapest
+                else:
+                    picks = [cheapest]
+        return [
+            row.model_copy(
+                update={
+                    "distance_to_base_km": round(
+                        haversine_km(row.lat, row.lng, base_lat, base_lng), 3
+                    )
+                }
+            )
+            for row in picks
+        ]
+
     def _primary_stay_for_centroid(
         self,
         lodging: list[Any],
@@ -1439,25 +1676,17 @@ class TripService:
         center_lng: float,
         radius_km: float,
     ) -> LodgingSuggestionOut | None:
-        ranked = self._rank_lodging(
+        picks = self._stretch_stays_for_centroid(
             lodging,
-            base_lat=lat,
-            base_lng=lng,
+            lat=lat,
+            lng=lng,
+            base_lat=base_lat,
+            base_lng=base_lng,
             center_lat=center_lat,
             center_lng=center_lng,
             radius_km=radius_km,
-            centroids=[(lat, lng)],
         )
-        if not ranked:
-            return None
-        chosen = ranked[0]
-        return chosen.model_copy(
-            update={
-                "distance_to_base_km": round(
-                    haversine_km(chosen.lat, chosen.lng, base_lat, base_lng), 3
-                )
-            }
-        )
+        return picks[0] if picks else None
 
     async def list_stay_stretches(
         self,
@@ -1490,9 +1719,9 @@ class TripService:
         start_centroid = centroids.get(stretch_start)
 
         def _close(start: int, end: int, centroid: tuple[float, float] | None) -> None:
-            stay = None
+            stays: list[LodgingSuggestionOut] = []
             if centroid is not None:
-                stay = self._primary_stay_for_centroid(
+                stays = self._stretch_stays_for_centroid(
                     lodging,
                     lat=centroid[0],
                     lng=centroid[1],
@@ -1502,7 +1731,14 @@ class TripService:
                     center_lng=center_lng,
                     radius_km=radius_km,
                 )
-            stretches.append(StayStretchOut(start_day=start, end_day=end, stay=stay))
+            stretches.append(
+                StayStretchOut(
+                    start_day=start,
+                    end_day=end,
+                    stay=stays[0] if stays else None,
+                    stays=stays,
+                )
+            )
 
         for day in day_numbers[1:]:
             centroid = centroids.get(day)
@@ -1551,6 +1787,17 @@ class TripService:
             trip_id, user_id=user_id, session_id=trip.session_id
         )
         match = next((s for s in stays.suggestions if s.place_id == place_id), None)
+        if match is None and get_settings().STAY_STRETCH_V1_ENABLED:
+            stretches = await self.list_stay_stretches(
+                trip_id, user_id=user_id, session_id=trip.session_id
+            )
+            for stretch in stretches.stretches:
+                match = next(
+                    (s for s in stretch.stays if s.place_id == place_id),
+                    None,
+                )
+                if match is not None:
+                    break
         if match is None:
             raise LodgingSuggestionNotFoundError()
 

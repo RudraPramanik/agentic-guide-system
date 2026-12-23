@@ -157,6 +157,11 @@ class LodgingSuggestionOut(BaseModel):
     distance_to_base_km: float
     price_status: str = "unknown"
     availability_status: str = "unknown"
+    photo_url: str | None = None
+    star_rating: float | None = None
+    price_total: float | None = None
+    price_currency: str | None = None
+    quote_kind: str = "unknown"
 
 
 class TripStaysOut(BaseModel):
@@ -175,6 +180,11 @@ class FlightLegOut(BaseModel):
     origin_iata: str
     destination_iata: str
     connection_status: str = "unknown"
+    connection_airports: list[str] = Field(default_factory=list)
+    flight_number: str | None = None
+    airline: str | None = None
+    departure_at: str | None = None
+    arrival_at: str | None = None
 
 
 class TripFlightPlanOut(BaseModel):
@@ -189,6 +199,8 @@ class TripFlightPlanOut(BaseModel):
     fare_status: str = "unknown"
     flight_number_status: str = "unknown"
     schedule_status: str = "unknown"
+    fare_total: float | None = None
+    fare_currency: str | None = None
 
 
 class FlightOriginIn(BaseModel):
@@ -199,6 +211,7 @@ class StayStretchOut(BaseModel):
     start_day: int
     end_day: int
     stay: LodgingSuggestionOut | None = None
+    stays: list[LodgingSuggestionOut] = Field(default_factory=list)
 
 
 class TripStayStretchesOut(BaseModel):

@@ -296,6 +296,19 @@ class Settings(BaseSettings):
     FLIGHT_PLAN_V1_ENABLED: bool = False
     # Clustered stay stretches after save. Off keeps the Slice 9 stay list path.
     STAY_STRETCH_V1_ENABLED: bool = False
+    # Post-save Nuitée hotel cards. Off keeps OSM lodging. Empty key also skips Nuitée.
+    NUITEE_STAY_V1_ENABLED: bool = False
+    NUITEE_API_KEY: str = ""
+    NUITEE_API_BASE_URL: str = "https://api.liteapi.travel/v3.0"
+    NUITEE_CURRENCY: str = "USD"
+    NUITEE_HOTEL_LIMIT: int = Field(default=20, ge=1, le=50)
+    NUITEE_LIST_TIMEOUT_SECONDS: float = Field(default=8.0, gt=0, le=20.0)
+    NUITEE_RATES_TIMEOUT_SECONDS: float = Field(default=12.0, gt=0, le=20.0)
+    NUITEE_DEFAULT_ADULTS: int = Field(default=2, ge=1, le=8)
+    # Post-save Nuitée flight facts. Off keeps the route card with unknown fare copy.
+    NUITEE_FLIGHT_V1_ENABLED: bool = False
+    NUITEE_FLIGHT_TIMEOUT_SECONDS: float = Field(default=20.0, gt=0, le=30.0)
+    NUITEE_FLIGHT_ADULTS: int = Field(default=1, ge=1, le=8)
     # Free IP-to-city lookup. Empty disables origin resolve (flight omitted).
     IP_GEOLOCATION_BASE_URL: str = "http://ip-api.com/json"
     # Comma list; order is fixed in code (osm, then wikimedia, then opentripmap).

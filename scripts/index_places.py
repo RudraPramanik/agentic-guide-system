@@ -121,11 +121,13 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=10)
     parser.add_argument("--limit", type=int, default=0, help="0 = unlimited")
     args = parser.parse_args()
-    try:
-        code = asyncio.run(run_index(args.destination, args.batch_size, args.limit))
-    finally:
-        asyncio.run(dispose_engine())
-    raise SystemExit(code)
+    async def _main() -> int:
+        try:
+            return await run_index(args.destination, args.batch_size, args.limit)
+        finally:
+            await dispose_engine()
+
+    raise SystemExit(asyncio.run(_main()))
 
 
 if __name__ == "__main__":
