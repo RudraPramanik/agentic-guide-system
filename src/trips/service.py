@@ -19,7 +19,7 @@ from src.core.exceptions import NotFoundError
 from src.core.pagination import PageParams
 from src.destinations.repository import DestinationRepository
 from src.evaluation.service import EvaluationService
-from src.geo.airports import Airport, nearest_airport
+from src.geo.airports import Airport, airport_by_iata, match_origin_text, nearest_airport
 from src.geo.ip_origin import resolve_ip_origin
 from src.geo.overpass import fetch_lodging
 from src.location_intelligence.confidence import haversine_km
@@ -1043,6 +1043,8 @@ class TripService:
             search_area = None
 
         start_date, end_date = dates_from_state(state)
+        origin_city = str(state.get("origin_city") or "").strip() or None
+        origin_iata = str(state.get("origin_iata") or "").strip().upper() or None
         trip_days = len(schedule)
         if start_date is not None and end_date is not None:
             trip_days = (end_date - start_date).days + 1
@@ -1056,6 +1058,8 @@ class TripService:
                     "days": trip_days,
                     "start_date": start_date,
                     "end_date": end_date,
+                    "origin_city": origin_city,
+                    "origin_iata": origin_iata,
                     "preferences": preferences,
                     "discovery_anchor": discovery_anchor,
                     "search_area": search_area,
@@ -1347,13 +1351,23 @@ class TripService:
                 message="Destination not found",
                 details={"id": str(trip.destination_id)},
             )
-        origin = await resolve_ip_origin(client_ip)
-        if origin is None:
-            return empty
-        origin_airport = nearest_airport(origin.lat, origin.lng)
         dest_airport = nearest_airport(float(dest.lat), float(dest.lng))
+        stored = airport_by_iata(getattr(trip, "origin_iata", None))
+        origin_city = getattr(trip, "origin_city", None)
+        origin_airport = stored
+        if origin_airport is None:
+            origin = await resolve_ip_origin(client_ip)
+            if origin is not None:
+                origin_airport = nearest_airport(origin.lat, origin.lng)
+                origin_city = origin.city
         if origin_airport is None or dest_airport is None:
-            return empty
+            return TripFlightPlanOut(
+                enabled=True,
+                origin_needed=origin_airport is None,
+                destination_airport=(
+                    self._airport_out(dest_airport) if dest_airport is not None else None
+                ),
+            )
         outbound = FlightLegOut(
             date=trip.start_date,
             origin_iata=origin_airport.iata,
@@ -1368,11 +1382,49 @@ class TripService:
             )
         return TripFlightPlanOut(
             available=True,
-            origin_city=origin.city,
+            enabled=True,
+            origin_needed=False,
+            origin_city=origin_city or origin_airport.city,
             origin_airport=self._airport_out(origin_airport),
             destination_airport=self._airport_out(dest_airport),
             outbound=outbound,
             inbound=inbound,
+        )
+
+    async def set_flight_origin(
+        self,
+        trip_id: UUID,
+        origin_text: str,
+        *,
+        user_id: UUID | None,
+        session_id: str | None,
+        client_ip: str | None,
+    ) -> TripFlightPlanOut:
+        """Store a trusted origin and return the updated flight plan."""
+        if not get_settings().FLIGHT_PLAN_V1_ENABLED:
+            raise TripEditValidationError(
+                "Flight plan is unavailable",
+                code="flight_plan_unavailable",
+            )
+        trip = await self.get_for_access(
+            trip_id, user_id=user_id, session_id=session_id
+        )
+        matched = match_origin_text(origin_text)
+        if matched is None:
+            raise TripEditValidationError(
+                "Origin could not be matched to a city or airport",
+                code="origin_unresolved",
+            )
+        await self.repo.update(
+            trip.id,
+            {"origin_city": matched.city, "origin_iata": matched.iata},
+        )
+        await self.session.commit()
+        return await self.get_flight_plan(
+            trip_id,
+            user_id=user_id,
+            session_id=session_id,
+            client_ip=client_ip,
         )
 
     def _primary_stay_for_centroid(

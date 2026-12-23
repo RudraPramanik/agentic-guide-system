@@ -12,6 +12,7 @@ from src.core.exceptions import WandrLLMError
 from src.core.llm.client import chat_completion, merge_token_usage
 from src.core.soft_fallbacks import WARNING_PREFERENCES_DEFAULTS
 from src.places.constants import PLACE_TAG_VOCAB
+from src.geo.airports import match_origin_text
 from src.planner.travel_dates import parse_travel_dates
 
 _DEFAULT_DAYS = 3
@@ -273,6 +274,21 @@ async def parse_preferences(
     else:
         update["start_date"] = None
         update["end_date"] = None
+
+    origin_text = str((state or {}).get("origin") or "").strip()
+    update["origin_city"] = None
+    update["origin_iata"] = None
+    if origin_text and not update.get("needs_clarification"):
+        matched = match_origin_text(origin_text)
+        if matched is None:
+            update["needs_clarification"] = True
+            update["clarification_question"] = (
+                "Which city or airport are you flying from? "
+                "For example Dhaka or DAC."
+            )
+        else:
+            update["origin_city"] = matched.city
+            update["origin_iata"] = matched.iata
 
     if callable(emit):
         snapshot = {**(state or {}), **update}

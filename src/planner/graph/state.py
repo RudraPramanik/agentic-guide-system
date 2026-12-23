@@ -40,6 +40,9 @@ class TravelState(TypedDict, total=False):
     destination_lng: float
     raw_input: str
     travel_dates: str
+    origin: str
+    origin_city: str | None
+    origin_iata: str | None
     start_date: str | None
     end_date: str | None
     session_id: str

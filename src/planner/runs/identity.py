@@ -32,6 +32,9 @@ def request_material(
     travel_dates = (body.travel_dates or "").strip()
     if travel_dates:
         material = f"{material}:dates:{travel_dates}"
+    origin = (body.origin or "").strip()
+    if origin:
+        material = f"{material}:origin:{origin}"
     if location_suffix:
         material = f"{material}:{location_suffix}"
     return material

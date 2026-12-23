@@ -117,6 +117,7 @@ def _initial_state(
         discovery_anchor: dict[str, Any] | None = None,
         search_area: dict[str, Any] | None = None,
         travel_dates: str | None = None,
+        origin: str | None = None,
 ) -> dict[str, Any]:
     settings = get_settings()
     dest = str(destination_id)
@@ -124,6 +125,9 @@ def _initial_state(
         "destination_id": dest,
         "raw_input": raw_input,
         "travel_dates": (travel_dates or "").strip(),
+        "origin": (origin or "").strip(),
+        "origin_city": None,
+        "origin_iata": None,
         "start_date": None,
         "end_date": None,
         "base_lat": float(base_lat),
@@ -317,6 +321,7 @@ class PlannerService:
         search_area: dict[str, Any] | None = None,
         days: int | None = None,
         travel_dates: str | None = None,
+        origin: str | None = None,
         run_id: UUID | str | None = None,
     ) -> dict[str, Any]:
         """Run one generation inside its own LLM call ledger (see ``_generate``)."""
@@ -336,6 +341,7 @@ class PlannerService:
                 search_area=search_area,
                 days=days,
                 travel_dates=travel_dates,
+                origin=origin,
                 run_id=run_id,
             )
 
@@ -354,6 +360,7 @@ class PlannerService:
         search_area: dict[str, Any] | None = None,
         days: int | None = None,
         travel_dates: str | None = None,
+        origin: str | None = None,
         run_id: UUID | str | None = None,
     ) -> dict[str, Any]:
         """Run compiled planner graph with timeout + emit checkpoints.
@@ -433,6 +440,7 @@ class PlannerService:
             discovery_anchor=discovery_anchor,
             search_area=search_area,
             travel_dates=travel_dates,
+            origin=origin,
         )
         await _bind_known_destination(initial, dest_uuid, days=trip_days)
         # Seed last_known so a pre-emit timeout still has destination_id for eval.

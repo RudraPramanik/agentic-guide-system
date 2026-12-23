@@ -244,6 +244,7 @@ async def generate_plan(
                         search_area=search_area,
                         days=body.days,
                         travel_dates=body.travel_dates,
+                        origin=body.origin,
                         run_id=run_id_value,
                     )
                 )
