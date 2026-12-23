@@ -5,13 +5,13 @@
   "tool_calls": [
     {
       "name": "build_schedule",
-      "arguments_json": "{\"days\": \"3\", \"interests\": \"[\\\"photography\\\", \\\"viewpoint\\\"]\", \"candidate_pois\": \"20\", \"ranked_pois\": \"20\"}"
+      "arguments_json": "{\"days\": \"3\", \"interests\": \"[\\\"photography\\\", \\\"viewpoint\\\"]\"}"
     }
   ],
   "usage": {
-    "prompt_tokens": 839,
-    "completion_tokens": 249,
-    "total_tokens": 1088
+    "prompt_tokens": 838,
+    "completion_tokens": 282,
+    "total_tokens": 1120
   },
   "retry_count": 0
 }

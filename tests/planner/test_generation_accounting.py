@@ -150,7 +150,7 @@ async def test_cancel_writes_exactly_one_aborted_row_then_reraises() -> None:
     svc = PlannerService(clock=StepClock(1.0))
     with _patched(ainvoke=_blocked, record=record):
         task = asyncio.ensure_future(_generate(svc, run_id=RUN_ID))
-        await started.wait()
+        await asyncio.wait_for(started.wait(), timeout=5.0)
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
@@ -182,7 +182,7 @@ async def test_cancel_row_keeps_token_usage_spent_before_the_disconnect() -> Non
     svc = PlannerService(clock=StepClock(1.0))
     with _patched(ainvoke=_partial, record=record):
         task = asyncio.ensure_future(_generate(svc))
-        await started.wait()
+        await asyncio.wait_for(started.wait(), timeout=5.0)
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
@@ -238,7 +238,7 @@ async def test_failing_cancel_write_does_not_mask_the_cancellation() -> None:
     svc = PlannerService(clock=StepClock(1.0))
     with _patched(ainvoke=_blocked, record=record):
         task = asyncio.ensure_future(_generate(svc))
-        await started.wait()
+        await asyncio.wait_for(started.wait(), timeout=5.0)
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
@@ -265,7 +265,7 @@ async def test_hung_cancel_write_is_bounded_by_the_configured_timeout() -> None:
     svc = PlannerService(clock=StepClock(1.0))
     with _patched(ainvoke=_blocked, record=record, cancel_timeout=0.05):
         task = asyncio.ensure_future(_generate(svc))
-        await started.wait()
+        await asyncio.wait_for(started.wait(), timeout=5.0)
         task.cancel()
         # The bound is what lets this finish; an unbounded write would hang here.
         with pytest.raises(asyncio.CancelledError):

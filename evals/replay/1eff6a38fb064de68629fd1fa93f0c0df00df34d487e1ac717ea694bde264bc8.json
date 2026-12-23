@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Dawn: Hilltops & Heritage\",\n      \"narrative\": \"Begin with sunrise at Tiger Hill, followed by exploring Tenzing Rock's rugged beauty, then delve into mountaineering history at the Himalayan Mountaineering Institute, and wind down along the bustling Mall Road, soaking in panoramic views and colonial charm.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Cultural Corridor & City Views\",\n      \"narrative\": \"Start at a heritage hotel overlooking the tea estates and cityscape, then pose by the vibrant 'We love Sikkim' sign, blending local culture, photography, and leisurely streetscapes.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Skywalks & Waterfall Trails\",\n      \"narrative\": \"Traverse the Kanchendzonga skywalk for mountain vistas, discover the historic Coronation Stone, and conclude at the serene Kunchenjunga Waterfall, immersing in nature, adventure, and breathtaking landscapes.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 2116,
+    "completion_tokens": 2325,
+    "total_tokens": 4441
+  },
+  "retry_count": 0
+}

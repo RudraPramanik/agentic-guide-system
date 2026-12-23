@@ -4,14 +4,14 @@
   "content": null,
   "tool_calls": [
     {
-      "name": "build_route",
-      "arguments_json": "{}"
+      "name": "build_schedule",
+      "arguments_json": "{\"days\": \"3\", \"interests\": \"[\\\"cultural\\\"]\"}"
     }
   ],
   "usage": {
-    "prompt_tokens": 831,
-    "completion_tokens": 224,
-    "total_tokens": 1055
+    "prompt_tokens": 832,
+    "completion_tokens": 367,
+    "total_tokens": 1199
   },
   "retry_count": 0
 }

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Skywalks and Sacred Lakes\", \"narrative\": \"Begin with breathtaking views of Kanchendzonga from the skywalk, then find tranquility at Khecheopalri Lake Viewpoint, where nature and adventure blend seamlessly.\"}, {\"day\": 2, \"title\": \"Ilam's Cultural Vistas\", \"narrative\": \"Explore Gagre Vanjyang and Soyak, trekking through diverse terrains while capturing cultural moments and panoramic landscapes at zero point Ilam.\"}, {\"day\": 3, \"title\": \"Maney Bhanjyang Panorama\", \"narrative\": \"Conclude at Maney Bhanjyang, a viewpoint offering trekking insights and photographic opportunities amid the region's serene beauty.\"}]}",
+  "usage": {
+    "prompt_tokens": 1526,
+    "completion_tokens": 3059,
+    "total_tokens": 4585
+  },
+  "retry_count": 0
+}

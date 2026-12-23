@@ -4,14 +4,14 @@
   "content": null,
   "tool_calls": [
     {
-      "name": "build_schedule",
-      "arguments_json": "{\"days\": \"3\", \"interests\": \"[\\\"adventure\\\", \\\"viewpoints\\\"]\"}"
+      "name": "build_route",
+      "arguments_json": "{}"
     }
   ],
   "usage": {
     "prompt_tokens": 838,
-    "completion_tokens": 461,
-    "total_tokens": 1299
+    "completion_tokens": 252,
+    "total_tokens": 1090
   },
   "retry_count": 0
 }

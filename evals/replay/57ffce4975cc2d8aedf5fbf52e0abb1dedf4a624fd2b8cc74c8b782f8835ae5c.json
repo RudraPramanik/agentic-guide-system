@@ -5,13 +5,13 @@
   "tool_calls": [
     {
       "name": "search_places",
-      "arguments_json": "{\"query\": \"Darjeeling trek viewpoints\", \"top_k\": 10}"
+      "arguments_json": "{\"query\": \"trekking viewpoints Darjeeling\", \"top_k\": 10}"
     }
   ],
   "usage": {
     "prompt_tokens": 732,
-    "completion_tokens": 269,
-    "total_tokens": 1001
+    "completion_tokens": 253,
+    "total_tokens": 985
   },
   "retry_count": 0
 }

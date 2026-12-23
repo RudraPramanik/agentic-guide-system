@@ -4,8 +4,8 @@
   "content": "{\n  \"days\": 3,\n  \"budget\": \"mid\",\n  \"interests\": [\"photography\", \"sunrise\"],\n  \"include_offbeat\": false,\n  \"include_trekking\": false\n}",
   "usage": {
     "prompt_tokens": 70,
-    "completion_tokens": 1347,
-    "total_tokens": 1417
+    "completion_tokens": 1208,
+    "total_tokens": 1278
   },
   "retry_count": 0
 }

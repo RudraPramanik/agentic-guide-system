@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Cultural & Mountaineering Heritage\",\n      \"narrative\": \"The first day explores Darjeeling’s rich mountaineering history and cultural landmarks, with visits to institutions and memorials that honor the region’s adventurous past and spiritual heritage.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Eastern Himalaya Vistas & Waterfalls\",\n      \"narrative\": \"The second day traverses scenic viewpoints, a peaceful lake, and a majestic waterfall, showcasing the natural beauty and offbeat allure of the border region.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1490,
+    "completion_tokens": 2050,
+    "total_tokens": 3540
+  },
+  "retry_count": 0
+}

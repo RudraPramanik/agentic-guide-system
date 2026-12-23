@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Highlands: Scenic Vistas & Nature Walks\",\n      \"narrative\": \"A day of scenic exploration across Darjeeling’s highlands, featuring viewpoints and natural attractions that showcase the region’s Himalayan vistas and diverse landscapes.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Cultural Lakes & Waterfall Wonders\",\n      \"narrative\": \"Continue the journey with visits to serene lakes and a notable waterfall, surrounded by forests and offering insights into the area’s cultural and natural heritage.\"\n    },\n    {\n      \"day\": 3,\n      \"title\": \"Yuksom Gateway & Offbeat Trails\",\n      \"narrative\": \"Conclude with a visit to a cultural and natural gateway, where gentle trails and offbeat paths reveal the tranquil character of the highland region.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1958,
+    "completion_tokens": 1839,
+    "total_tokens": 3797
+  },
+  "retry_count": 0
+}

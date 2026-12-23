@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Sunrise Over the Hills\", \"narrative\": \"The day begins with a pre-dawn journey to a high vantage point, where the first light gradually reveals the misty mountain ranges. After soaking in the panoramic views, the morning continues with a visit to a heritage site that reflects the region's colonial and mountaineering history.\"}, {\"day\": 2, \"title\": \"Culture & Valley Views\", \"narrative\": \"Midday explores the town's vibrant streets and local traditions, with stops at cultural landmarks and markets. After lunch, a scenic route leads to a viewpoint overlooking lush tea gardens and deep valleys, offering plenty of opportunities for photography and quiet reflection.\"}, {\"day\": 3, \"title\": \"Nature & Departure\", \"narrative\": \"The final day heads toward a natural attraction, winding through forested paths and past a cascading waterfall. The journey concludes with a return trip, carrying memories of mountain breezes and sunlit peaks.\"}]}",
+  "usage": {
+    "prompt_tokens": 2105,
+    "completion_tokens": 2106,
+    "total_tokens": 4211
+  },
+  "retry_count": 0
+}

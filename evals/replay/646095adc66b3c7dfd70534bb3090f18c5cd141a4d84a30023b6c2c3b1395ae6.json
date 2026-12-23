@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling's Dawn & Legacy\", \"narrative\": \"Begin with breathtaking hilltop sunrises and panoramic vistas, then explore the region's mountaineering heritage, cultural monuments, and serene memorials that reflect Darjeeling's storied past and natural grandeur.\"}, {\"day\": 2, \"title\": \"Ilam's Countryside & Bazaars\", \"narrative\": \"Venture into the rolling hills of Ilam, where viewpoints, local markets, and natural landmarks offer a glimpse into rural life, agricultural landscapes, and the tranquil charm of Nepal-border hill towns.\"}, {\"day\": 3, \"title\": \"Peak Views & Cascading Waters\", \"narrative\": \"Ascend to hilltop viewpoints for sweeping mountain glances, then unwind at a peaceful waterfall, combining spiritual stops with Darjeeling's lush, offbeat natural beauty.\"}]}",
+  "usage": {
+    "prompt_tokens": 2016,
+    "completion_tokens": 2688,
+    "total_tokens": 4704
+  },
+  "retry_count": 0
+}

@@ -4,14 +4,14 @@
   "content": null,
   "tool_calls": [
     {
-      "name": "build_schedule",
+      "name": "build_route",
       "arguments_json": "{}"
     }
   ],
   "usage": {
-    "prompt_tokens": 859,
-    "completion_tokens": 366,
-    "total_tokens": 1225
+    "prompt_tokens": 858,
+    "completion_tokens": 373,
+    "total_tokens": 1231
   },
   "retry_count": 0
 }

@@ -1,0 +1,1351 @@
+{
+  "destination": {
+    "id": "458854b1-4d2a-4d02-8901-e26ed59c0c8b",
+    "name": "Darjeeling",
+    "country": "IN",
+    "display_name": "Darjeeling, Darjeeling Pulbazar, Darjeeling, West Bengal, 734101, India",
+    "osm_place_id": "node/3411073296",
+    "lat": 27.0377554,
+    "lng": 88.263176,
+    "media": [
+      {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/9/96/DarjeelingTrainFruitshop_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "source": "wikimedia",
+        "fetched_at": "2026-12-22T18:15:31.570586Z",
+        "attribution": "Arne Hückelheim 2010-09-21 12:41:53 This is a cropped in which the glare has been lessened"
+      }
+    ],
+    "area_name": "Darjeeling",
+    "area_wikidata": "Q169997"
+  },
+  "places": [
+    {
+      "id": "a37123a8-3533-4374-b7e5-6d1420064559",
+      "osm_id": "node/4280574090",
+      "name": "Ayabari rent",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Ayabari rent",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [
+        "viewpoint"
+      ],
+      "summary": "Ayabari rent offers a scenic viewpoint for those who want to take in the surrounding landscape.",
+      "media": null,
+      "location_wkt": "POINT(88.1375021 26.649437)"
+    },
+    {
+      "id": "a99c2fca-4974-48b6-a11a-689509b30a9e",
+      "osm_id": "node/4724106791",
+      "name": "Banjhakri falls",
+      "category": "attraction",
+      "tags": {
+        "name": "Banjhakri falls",
+        "name:en": "Banjhakri falls",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "nature",
+        "photography",
+        "viewpoint",
+        "adventure"
+      ],
+      "summary": "Banjhakri falls is a scenic waterfall in Sikkim, India, offering a serene and picturesque spot for nature lovers and photographers.",
+      "media": null,
+      "location_wkt": "POINT(88.6036489 27.3507896)"
+    },
+    {
+      "id": "26b4fdc2-1c75-4b54-8be0-582a1b8d7f85",
+      "osm_id": "node/3289620323",
+      "name": "Barpipal Dara",
+      "category": "park",
+      "tags": {
+        "name": "Barpipal Dara",
+        "leisure": "park",
+        "wikidata": "Q7677532",
+        "wikipedia": "en:Takchang",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "nature"
+      ],
+      "summary": "Barpipal Dara is a park.",
+      "media": null,
+      "location_wkt": "POINT(88.6335641 27.2139934)"
+    },
+    {
+      "id": "2d95853e-b228-48eb-892d-ccb92339d73a",
+      "osm_id": "node/7076984886",
+      "name": "Brige",
+      "category": "attraction",
+      "tags": {
+        "name": "Brige",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.1955267 27.3607702)"
+    },
+    {
+      "id": "d1be3784-0a14-4bd8-9dba-75a84355fdd7",
+      "osm_id": "node/4359505089",
+      "name": "Chamaita",
+      "category": "attraction",
+      "tags": {
+        "name": "Chamaita",
+        "name:en": "Chamaita",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "photography",
+        "nature"
+      ],
+      "summary": "Chamaita is a viewpoint offering scenic views. It is a great spot for photography and nature lovers.",
+      "media": null,
+      "location_wkt": "POINT(87.8338425 27.0083791)"
+    },
+    {
+      "id": "d1372875-b0f3-4314-9930-e1a8357b5df1",
+      "osm_id": "node/830039360",
+      "name": "Coronation Bridge",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Coronation Bridge",
+        "tourism": "viewpoint",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "photography",
+        "viewpoint"
+      ],
+      "summary": "Synthetic summary for Coronation Bridge used to verify indexing.",
+      "media": null,
+      "location_wkt": "POINT(88.4731217 26.9028244)"
+    },
+    {
+      "id": "1180fb20-6eb9-4abd-89dc-8df4c59a6c4d",
+      "osm_id": "node/342098529",
+      "name": "Coronation Stone",
+      "category": "attraction",
+      "tags": {
+        "name": "Coronation Stone",
+        "tourism": "attraction",
+        "historic": "yes"
+      },
+      "enriched_tags": [
+        "photography",
+        "viewpoint"
+      ],
+      "summary": "Synthetic summary for Coronation Stone used to verify indexing.",
+      "media": null,
+      "location_wkt": "POINT(88.2168249 27.3700815)"
+    },
+    {
+      "id": "0359971f-0176-420f-9d09-8ca39fb95b14",
+      "osm_id": "node/4049655871",
+      "name": "Deshbandu Museum",
+      "category": "museum",
+      "tags": {
+        "name": "Deshbandu Museum",
+        "tourism": "museum",
+        "addr:street": "C.R. Das Road",
+        "description": "Here, on 16th June 1925, passed away Deshbandu Chittaranjan Das.",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "family"
+      ],
+      "summary": "Deshbandu Museum is a museum located on C.R. Das Road. It is a significant historical site where Deshbandu Chittaranjan Das passed away in 1925.",
+      "media": [],
+      "location_wkt": "POINT(88.2687387 27.0466312)"
+    },
+    {
+      "id": "6e586c36-6854-478f-aeac-a70ce8d51ad2",
+      "osm_id": "node/7568978069",
+      "name": "Dharagola view tower",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Dharagola view tower",
+        "name:ne": "धारागोला भ्यू टावर",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.0626911 26.7590855)"
+    },
+    {
+      "id": "cd7d78bc-9b26-47eb-9b52-3c82e24479e3",
+      "osm_id": "node/4550535489",
+      "name": "Dhobi dhara, Ilam",
+      "category": "attraction",
+      "tags": {
+        "name": "Dhobi dhara, Ilam",
+        "name:en": "Dhobi dhara, Ilam",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "nature",
+        "adventure",
+        "offbeat"
+      ],
+      "summary": "Dhobi dhara is a natural waterfall located in Ilam, a district in eastern Nepal. It is a popular tourist destination known for its natural beauty and serene atmosphere.",
+      "media": null,
+      "location_wkt": "POINT(87.9293747 26.9175136)"
+    },
+    {
+      "id": "e9c3ac65-f928-4744-95ff-2202e5506be7",
+      "osm_id": "node/10829030207",
+      "name": "Druk museum",
+      "category": "museum",
+      "tags": {
+        "name": "Druk museum",
+        "tourism": "museum",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "family"
+      ],
+      "summary": "The Druk museum showcases a collection of Bhutanese art and artifacts, providing insight into the country's rich cultural heritage.",
+      "media": null,
+      "location_wkt": "POINT(88.2543302 27.023712)"
+    },
+    {
+      "id": "4347b79e-98a7-4435-9e7b-28a119fbdc9e",
+      "osm_id": "node/10839420910",
+      "name": "Farming Village just below Hongri monastery",
+      "category": "attraction",
+      "tags": {
+        "name": "Farming Village just below Hongri monastery",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.251893 27.3535584)"
+    },
+    {
+      "id": "04302b9c-94b7-49bc-9daf-8a63cd0934f6",
+      "osm_id": "node/10839420911",
+      "name": "First view of Hongri monastery from the long climb up",
+      "category": "viewpoint",
+      "tags": {
+        "name": "First view of Hongri monastery from the long climb up",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2535048 27.3535095)"
+    },
+    {
+      "id": "31a3364d-9e52-4665-a82c-74b43bf300e3",
+      "osm_id": "node/4531556189",
+      "name": "Gagre Vanjyang",
+      "category": "attraction",
+      "tags": {
+        "name": "Gagre Vanjyang",
+        "name:en": "Gagre Vanjyang",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "nature",
+        "adventure"
+      ],
+      "summary": "Gagre Vanjyang is a scenic viewpoint offering breathtaking views.",
+      "media": null,
+      "location_wkt": "POINT(87.8525364 26.9342258)"
+    },
+    {
+      "id": "b5e7a9a5-152b-4811-9d69-3671b3364c64",
+      "osm_id": "node/10831428808",
+      "name": "Gandhi statue",
+      "category": "attraction",
+      "tags": {
+        "name": "Gandhi statue",
+        "tourism": "attraction",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "family",
+        "nature"
+      ],
+      "summary": "A statue dedicated to Mahatma Gandhi, located in a scenic area.",
+      "media": [],
+      "location_wkt": "POINT(88.2817159 27.1316157)"
+    },
+    {
+      "id": "dfd1c7ee-ccb5-4d40-932f-8f95273acf9b",
+      "osm_id": "node/2084522598",
+      "name": "Gombu Rock",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Gombu Rock",
+        "source": "GPS",
+        "tourism": "viewpoint",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "nature"
+      ],
+      "summary": "Synthetic summary for Gombu Rock used to verify indexing.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Gombu_Rock_-_Darjeeling_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "wikimedia",
+          "fetched_at": "2026-12-22T20:07:35.402340Z",
+          "attribution": "Sumitsurai"
+        }
+      ],
+      "location_wkt": "POINT(88.2562427 27.0579554)"
+    },
+    {
+      "id": "a9e0272b-f7db-4f56-8676-f5295b002534",
+      "osm_id": "node/3289619508",
+      "name": "Gupha Dara",
+      "category": "park",
+      "tags": {
+        "name": "Gupha Dara",
+        "leisure": "park",
+        "wikidata": "Q7677532",
+        "wikipedia": "en:Takchang",
+        "addr:street": "Takchang",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "nature",
+        "family"
+      ],
+      "summary": "Gupha Dara is a park located in Takchang.",
+      "media": null,
+      "location_wkt": "POINT(88.6371261 27.216455)"
+    },
+    {
+      "id": "39b8b124-721c-4076-93a1-9ead752c207b",
+      "osm_id": "node/10839421106",
+      "name": "Gupha dara village, accessed by steps from the school",
+      "category": "attraction",
+      "tags": {
+        "name": "Gupha dara village, accessed by steps from the school",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2211674 27.3640827)"
+    },
+    {
+      "id": "cc24bc17-ba19-489c-8073-e9e72e028c01",
+      "osm_id": "node/7065469591",
+      "name": "Hanging bridge, Lolegaon",
+      "category": "attraction",
+      "tags": {
+        "name": "Hanging bridge, Lolegaon",
+        "tourism": "attraction",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "adventure",
+        "nature",
+        "photography"
+      ],
+      "summary": "The Hanging Bridge in Lolegaon offers a thrilling experience for adventure seekers, providing a unique view of the surrounding landscape. Located in a scenic area, it's an ideal spot for photography and nature lovers. The bridge offers a thrilling experience for those who are not afraid of heights.",
+      "media": null,
+      "location_wkt": "POINT(88.5627221 27.0158737)"
+    },
+    {
+      "id": "aa4caa07-b926-4f19-80cc-783c8d124b11",
+      "osm_id": "node/4734759913",
+      "name": "Hanuman Tok",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Hanuman Tok",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [
+        "viewpoint"
+      ],
+      "summary": "Hanuman Tok is a viewpoint located in Gangtok, Sikkim. It is a popular tourist spot known for its stunning views of the Kanchenjunga mountain range. The viewpoint is dedicated to Lord Hanuman and offers a serene and peaceful atmosphere.",
+      "media": null,
+      "location_wkt": "POINT(88.6287151 27.3480744)"
+    },
+    {
+      "id": "0ad21ae2-f8c9-42d5-9e92-e432ecb6be81",
+      "osm_id": "node/2084522600",
+      "name": "Himalayan Mountaineering Institute",
+      "category": "museum",
+      "tags": {
+        "name": "Himalayan Mountaineering Institute",
+        "source": "GPS",
+        "tourism": "museum",
+        "wikidata": "Q5765015",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "photography",
+        "viewpoint"
+      ],
+      "summary": "Synthetic summary for Himalayan Mountaineering Institute used to verify indexing.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Himalayan_Mountaineering_Institute_campus_in_Darjeeling_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "wikimedia",
+          "fetched_at": "2026-12-22T18:16:28.813889Z",
+          "attribution": "Pinakpani"
+        }
+      ],
+      "location_wkt": "POINT(88.2539385 27.0583704)"
+    },
+    {
+      "id": "6eda6c94-e5c8-43e7-8b05-86b072b7e22a",
+      "osm_id": "node/4550517291",
+      "name": "Ilam Chok Bazar",
+      "category": "attraction",
+      "tags": {
+        "name": "Ilam Chok Bazar",
+        "name:en": "Ilam Chowk Bajar",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "cultural",
+        "family"
+      ],
+      "summary": "Ilam Chok Bazar is a local market in Ilam, Nepal, known for its vibrant atmosphere and cultural significance.",
+      "media": null,
+      "location_wkt": "POINT(87.9283609 26.90972)"
+    },
+    {
+      "id": "a42866a8-f7f6-4ea0-ba3a-6642b8cc3e9e",
+      "osm_id": "node/10836658709",
+      "name": "Kanchendzonga view from the skywalk",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Kanchendzonga view from the skywalk",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "photography",
+        "nature",
+        "adventure"
+      ],
+      "summary": "Kanchendzonga view from the skywalk offers breathtaking views of the Kanchendzonga mountain range from a unique vantage point.",
+      "media": null,
+      "location_wkt": "POINT(88.2195775 27.296911)"
+    },
+    {
+      "id": "12e0b17f-1eb3-4a2d-a74b-036236f2b232",
+      "osm_id": "node/3701945471",
+      "name": "Kanchenjunga Viewpoint",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Kanchenjunga Viewpoint",
+        "tourism": "viewpoint",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "nature",
+        "adventure",
+        "photography"
+      ],
+      "summary": "Kanchenjunga Viewpoint offers breathtaking views of the majestic Kanchenjunga mountain range. It is a popular viewpoint for nature lovers and adventure seekers.",
+      "media": null,
+      "location_wkt": "POINT(88.6466269 27.1073702)"
+    },
+    {
+      "id": "acd68ed4-aaa1-4946-809e-89021bccd49e",
+      "osm_id": "node/2110919713",
+      "name": "Khecheopalri Lake Viewpoint",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Khecheopalri Lake Viewpoint",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "nature",
+        "adventure",
+        "trek",
+        "offbeat"
+      ],
+      "summary": "Khecheopalri Lake Viewpoint offers a serene and peaceful atmosphere with a stunning view of the Khecheopalri Lake.",
+      "media": null,
+      "location_wkt": "POINT(88.1883268 27.3542041)"
+    },
+    {
+      "id": "d5e5e7c7-7ad4-47d9-8945-7251cb099d3b",
+      "osm_id": "node/2110919714",
+      "name": "Kunchenjunga Waterfall",
+      "category": "attraction",
+      "tags": {
+        "name": "Kunchenjunga Waterfall",
+        "tourism": "attraction",
+        "waterway": "waterfall"
+      },
+      "enriched_tags": [
+        "nature",
+        "adventure",
+        "photography"
+      ],
+      "summary": "The Kunchenjunga Waterfall is a breathtaking natural attraction that offers a serene and picturesque experience. Located in a scenic area, this waterfall is a must-visit for nature lovers and photography enthusiasts.",
+      "media": null,
+      "location_wkt": "POINT(88.1979768 27.3596842)"
+    },
+    {
+      "id": "2f13316f-37ec-4c64-b566-8d2de6f3a8c5",
+      "osm_id": "node/11361661469",
+      "name": "Lepcha museum",
+      "category": "museum",
+      "tags": {
+        "name": "Lepcha museum",
+        "tourism": "museum",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "family",
+        "nature"
+      ],
+      "summary": "The Lepcha museum showcases the unique culture and traditions of the Lepcha people, offering a glimpse into their history and way of life.",
+      "media": null,
+      "location_wkt": "POINT(88.4723199 27.0632625)"
+    },
+    {
+      "id": "d0f71a26-e505-4e39-8e3b-337acd61dfee",
+      "osm_id": "node/5253899121",
+      "name": "Mai Khola pul",
+      "category": "attraction",
+      "tags": {
+        "name": "Mai Khola pul",
+        "name:ne": "माइखोला पुल ६६७",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(87.9282447 26.883536)"
+    },
+    {
+      "id": "eba47171-4803-4e40-b2e6-51d27fbe523e",
+      "osm_id": "node/4891953022",
+      "name": "Maipokhari",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Maipokhari",
+        "name:en": "Maipokhari village",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(87.9088665 27.0318457)"
+    },
+    {
+      "id": "cbd1af34-6e82-453b-9738-7f64c7c7b95a",
+      "osm_id": "node/6660765059",
+      "name": "Mall Road",
+      "category": "park",
+      "tags": {
+        "name": "Mall Road",
+        "leisure": "park",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "photography",
+        "viewpoint"
+      ],
+      "summary": "Synthetic summary for Mall Road used to verify indexing.",
+      "media": null,
+      "location_wkt": "POINT(88.267652 27.0448617)"
+    },
+    {
+      "id": "acbc4792-7493-4db9-b40f-7a12b6ad29f2",
+      "osm_id": "node/6979214491",
+      "name": "Maney Bhanjyang",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Maney Bhanjyang",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "trek",
+        "photography"
+      ],
+      "summary": "Maney Bhanjyang is a viewpoint offering breathtaking views of the surrounding landscape. It is a great spot for photography and trekking.",
+      "media": null,
+      "location_wkt": "POINT(88.1203335 26.9872881)"
+    },
+    {
+      "id": "941279b4-00dc-4ee2-90a2-3adc351fa928",
+      "osm_id": "node/4443949189",
+      "name": "Mechi pul border",
+      "category": "attraction",
+      "tags": {
+        "name": "Mechi pul border",
+        "name:hi": "Mechi pul border",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "photography",
+        "nature",
+        "cultural"
+      ],
+      "summary": "Mechi Pul Border is a scenic viewpoint that offers breathtaking views of the surrounding landscape. It is a popular spot for photography and offers a glimpse into the cultural heritage of the region.",
+      "media": null,
+      "location_wkt": "POINT(88.166154 26.643312)"
+    },
+    {
+      "id": "51043dff-3123-4a68-9e83-6190a5e0281d",
+      "osm_id": "node/4603773589",
+      "name": "MG Marg",
+      "category": "attraction",
+      "tags": {
+        "name": "MG Marg",
+        "name:de": "MG Marg",
+        "name:en": "MG Marg",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": "MG Marg is a popular shopping destination and a major attraction in the city. It is known for its vibrant atmosphere and offers a wide range of shopping and dining options.",
+      "media": null,
+      "location_wkt": "POINT(88.6123851 27.3284536)"
+    },
+    {
+      "id": "18544dca-3490-4841-b658-38d58bb95d7b",
+      "osm_id": "node/10836658708",
+      "name": "Museum on third floor",
+      "category": "museum",
+      "tags": {
+        "name": "Museum on third floor",
+        "tourism": "museum"
+      },
+      "enriched_tags": [
+        "cultural"
+      ],
+      "summary": "This museum is located on the third floor and offers a unique experience for those interested in art and history.",
+      "media": null,
+      "location_wkt": "POINT(88.2516561 27.3053317)"
+    },
+    {
+      "id": "d22547f2-c8eb-46e6-bd04-d00219ad5c3d",
+      "osm_id": "node/4279001217",
+      "name": "Namgyal Institute of Tibetology",
+      "category": "museum",
+      "tags": {
+        "name": "Namgyal Institute of Tibetology",
+        "tourism": "museum",
+        "wikidata": "Q2710202"
+      },
+      "enriched_tags": [
+        "cultural",
+        "family",
+        "nature"
+      ],
+      "summary": "The Namgyal Institute of Tibetology is a research institution in Gangtok, Sikkim, India, dedicated to the study and preservation of Tibetan culture and Buddhism. It was established in 1958 by the Chogyal of Sikkim, Palden Thondup Namgyal. The institute is home to a museum that houses a vast collection of Tibetan artifacts, manuscripts, and artworks.",
+      "media": null,
+      "location_wkt": "POINT(88.6048254 27.3157356)"
+    },
+    {
+      "id": "cdfa930b-ee80-4dcd-a359-abf6e46bd99f",
+      "osm_id": "node/5546925322",
+      "name": "Namthang",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Namthang",
+        "tourism": "viewpoint",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "photography",
+        "nature"
+      ],
+      "summary": "Namthang is a scenic viewpoint offering breathtaking views of the surrounding landscape. It's a great spot for photography and taking in the natural beauty of the area.",
+      "media": null,
+      "location_wkt": "POINT(88.4766507 27.16402)"
+    },
+    {
+      "id": "38798f56-bef9-44c6-ac01-2b72f4155165",
+      "osm_id": "node/11175761143",
+      "name": "Natural history museum",
+      "category": "museum",
+      "tags": {
+        "name": "Natural history museum",
+        "tourism": "museum",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "nature",
+        "family",
+        "cultural"
+      ],
+      "summary": "The Natural history museum is a fascinating place to learn about the natural world, with exhibits showcasing a wide range of species and ecosystems.",
+      "media": null,
+      "location_wkt": "POINT(88.2546742 27.057635)"
+    },
+    {
+      "id": "570810ca-48af-4dde-af71-d7eed9b101e7",
+      "osm_id": "node/10839422113",
+      "name": "Nessa hamlet",
+      "category": "attraction",
+      "tags": {
+        "name": "Nessa hamlet",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2586834 27.3533333)"
+    },
+    {
+      "id": "b65ea9bd-b85d-4e0a-8ef2-0845b92cc94c",
+      "osm_id": "node/6660775813",
+      "name": "Nightingale Park",
+      "category": "park",
+      "tags": {
+        "name": "Nightingale Park",
+        "leisure": "park",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "nature"
+      ],
+      "summary": "Synthetic summary for Nightingale Park used to verify indexing.",
+      "media": [],
+      "location_wkt": "POINT(88.259824 27.0537171)"
+    },
+    {
+      "id": "a100a0a2-6493-459d-9665-6255d1412bf2",
+      "osm_id": "node/6907508187",
+      "name": "old hotel overlooking city and tea",
+      "category": "viewpoint",
+      "tags": {
+        "name": "old hotel overlooking city and tea",
+        "tourism": "viewpoint",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "photography"
+      ],
+      "summary": "This historic hotel offers breathtaking views of the city and surrounding tea plantations, making it a perfect spot for photography and relaxation.",
+      "media": null,
+      "location_wkt": "POINT(88.262275 27.05019)"
+    },
+    {
+      "id": "6668ea80-7cce-4b23-95c7-fd34efabb4b4",
+      "osm_id": "node/9728837117",
+      "name": "Orange Grove",
+      "category": "attraction",
+      "tags": {
+        "name": "Orange Grove",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.1963107 27.3166476)"
+    },
+    {
+      "id": "44f91cb5-84cc-4991-9b4f-121a50d31a28",
+      "osm_id": "node/10839421611",
+      "name": "Pokhari Dara village",
+      "category": "attraction",
+      "tags": {
+        "name": "Pokhari Dara village",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2743059 27.3579752)"
+    },
+    {
+      "id": "e0d20f4c-4cbb-4cea-b0ba-03b19b0cac11",
+      "osm_id": "node/10839420918",
+      "name": "Prayer flags",
+      "category": "attraction",
+      "tags": {
+        "name": "Prayer flags",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2823431 27.3386456)"
+    },
+    {
+      "id": "bb99f733-bb4f-42c0-83a5-fe1c423dae3c",
+      "osm_id": "node/5139521233",
+      "name": "River view",
+      "category": "viewpoint",
+      "tags": {
+        "name": "River view",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2193424 27.3828149)"
+    },
+    {
+      "id": "9a9f0597-9b7f-4213-8d4c-6592d002b201",
+      "osm_id": "node/4780359160",
+      "name": "Samalbung",
+      "category": "attraction",
+      "tags": {
+        "name": "Samalbung",
+        "name:en": "Samalbung",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "nature",
+        "adventure",
+        "trek",
+        "photography",
+        "viewpoint"
+      ],
+      "summary": "Samalbung is a unique destination offering breathtaking views and a chance to experience the local culture. It's an ideal spot for photography and trekking, making it a must-visit for adventure seekers and nature lovers.",
+      "media": null,
+      "location_wkt": "POINT(88.1298977 26.8889994)"
+    },
+    {
+      "id": "5905b7ec-1be4-4eff-8c65-ceb6664a42fb",
+      "osm_id": "node/2110910174",
+      "name": "Sculpture Shed",
+      "category": "museum",
+      "tags": {
+        "name": "Sculpture Shed",
+        "tourism": "museum"
+      },
+      "enriched_tags": [
+        "cultural"
+      ],
+      "summary": "The Sculpture Shed is a unique museum that showcases a diverse collection of sculptures in a serene environment.",
+      "media": null,
+      "location_wkt": "POINT(88.2560041 27.3019401)"
+    },
+    {
+      "id": "b5f72935-9da1-4048-a609-3ea624801d2f",
+      "osm_id": "node/2110928511",
+      "name": "Shanti Viewpoint",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Shanti Viewpoint",
+        "tourism": "viewpoint",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "nature",
+        "photography"
+      ],
+      "summary": "Shanti Viewpoint offers breathtaking views of the surrounding landscape.",
+      "media": null,
+      "location_wkt": "POINT(88.5743029 27.2977828)"
+    },
+    {
+      "id": "3fd52267-3e06-4633-ae9e-46a9ce7426a1",
+      "osm_id": "node/10831439705",
+      "name": "Sikkim entry",
+      "category": "attraction",
+      "tags": {
+        "name": "Sikkim entry",
+        "amenity": "police",
+        "tourism": "attraction",
+        "description": "Foreign nationals require Inner Line Permit (ILP) to enter Sikkim. https://en.wikipedia.org/wiki/Inner_Line_Permit",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "offbeat",
+        "nature",
+        "adventure"
+      ],
+      "summary": "Sikkim entry requires Inner Line Permit (ILP) for foreign nationals. This permit is necessary for entry into the state.",
+      "media": null,
+      "location_wkt": "POINT(88.2726545 27.1280428)"
+    },
+    {
+      "id": "627d85d0-62c9-48ef-9bfe-54bc0d9780ce",
+      "osm_id": "node/4359506289",
+      "name": "Soyak",
+      "category": "attraction",
+      "tags": {
+        "name": "Soyak",
+        "name:en": "Soyak",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "photography",
+        "viewpoint",
+        "trek",
+        "nature",
+        "adventure"
+      ],
+      "summary": "Soyak is a popular attraction for those seeking an offbeat experience. It offers breathtaking views and is a great spot for photography. Visitors can also explore the surrounding nature and trek to nearby locations.",
+      "media": null,
+      "location_wkt": "POINT(87.8794803 26.8681639)"
+    },
+    {
+      "id": "a4f4238e-1238-491c-9a0c-dc3ee11e1044",
+      "osm_id": "node/4172563301",
+      "name": "Street Food Stalls",
+      "category": "attraction",
+      "tags": {
+        "name": "Street Food Stalls",
+        "tourism": "attraction",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "family",
+        "nature"
+      ],
+      "summary": "Street Food Stalls is a popular destination for foodies, offering a variety of local cuisine in a lively and bustling atmosphere.",
+      "media": null,
+      "location_wkt": "POINT(88.2678841 27.0440053)"
+    },
+    {
+      "id": "7a9e59ce-7470-485a-a412-fd59f39d9f4d",
+      "osm_id": "node/6153595190",
+      "name": "Tashi Tenka",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Tashi Tenka",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2195824 27.3610841)"
+    },
+    {
+      "id": "6d915207-5c14-4921-a077-fc7abbba276e",
+      "osm_id": "node/7077020385",
+      "name": "Tathang",
+      "category": "attraction",
+      "tags": {
+        "name": "Tathang",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2149476 27.3327132)"
+    },
+    {
+      "id": "cf521843-4091-4de8-8928-44afefde3455",
+      "osm_id": "node/2084522609",
+      "name": "Tenzing Rock",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Tenzing Rock",
+        "source": "GPS",
+        "tourism": "viewpoint",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "photography",
+        "nature"
+      ],
+      "summary": "Tenzing Rock offers a scenic viewpoint with a panoramic view of the surrounding landscape.",
+      "media": null,
+      "location_wkt": "POINT(88.2565645 27.0579363)"
+    },
+    {
+      "id": "86eaadf6-d700-42f6-ae29-8910383edc1a",
+      "osm_id": "node/4175400389",
+      "name": "The Mall Market",
+      "category": "attraction",
+      "tags": {
+        "name": "The Mall Market",
+        "tourism": "attraction",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "nature"
+      ],
+      "summary": "Synthetic summary for The Mall Market used to verify indexing.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Oxford_Bookstore_-_Darjeeling_Mall_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "wikimedia",
+          "fetched_at": "2026-12-22T20:07:38.639683Z",
+          "attribution": "Sumitsurai"
+        }
+      ],
+      "location_wkt": "POINT(88.2673746 27.045154)"
+    },
+    {
+      "id": "2a288d38-f0a6-4dba-90ff-8415d2286afb",
+      "osm_id": "way/350317405",
+      "name": "Tiger Hill",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Tiger Hill",
+        "name:ne": "टाइगर हिल",
+        "tourism": "viewpoint",
+        "man_made": "tower",
+        "wikipedia": "en:Tiger Hill, Darjeeling",
+        "tower:type": "observation",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "viewpoint",
+        "photography"
+      ],
+      "summary": "Tiger Hill is a famous sunrise viewpoint near Darjeeling, known for early morning views of Kangchenjunga and the eastern Himalaya.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Tiger_Hill_Darjeeling_West_Bengal_India_%283%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "wikimedia",
+          "fetched_at": "2026-12-22T18:16:28.681921Z",
+          "attribution": "Shahnoor Habib Munmun"
+        }
+      ],
+      "location_wkt": "POINT(88.2853304 26.9948965)"
+    },
+    {
+      "id": "fa2ff867-d6fb-49ba-b116-1e4f71611de5",
+      "osm_id": "node/8597573417",
+      "name": "Tikjuk Viewpoint (SlynteR)",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Tikjuk Viewpoint (SlynteR)",
+        "name:ru": "Тикджук Вьюпоинт (А.Слунтер)",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [
+        "viewpoint"
+      ],
+      "summary": "Tikjuk Viewpoint (SlynteR) is a viewpoint offering a scenic view.",
+      "media": null,
+      "location_wkt": "POINT(88.2533479 27.2989575)"
+    },
+    {
+      "id": "e7df9d86-85f4-415c-8309-4f79f9304fa0",
+      "osm_id": "node/10829575006",
+      "name": "Tomb of Tenzing Norgay",
+      "category": "attraction",
+      "tags": {
+        "name": "Tomb of Tenzing Norgay",
+        "tourism": "attraction",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "nature",
+        "adventure",
+        "offbeat"
+      ],
+      "summary": "The Tomb of Tenzing Norgay is a significant landmark and a tribute to the first person to reach the summit of Mount Everest. It is a place of great historical and cultural significance.",
+      "media": [],
+      "location_wkt": "POINT(88.2539094 27.0585708)"
+    },
+    {
+      "id": "a8c19faf-586b-4945-a5e1-80c8328e6f2d",
+      "osm_id": "node/9731678117",
+      "name": "Trail entrance to viewpoint",
+      "category": "attraction",
+      "tags": {
+        "name": "Trail entrance to viewpoint",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2214448 27.3652613)"
+    },
+    {
+      "id": "6d181f3a-893b-4bc2-a9a9-8e92d159b4ca",
+      "osm_id": "node/10839421610",
+      "name": "Tsong village",
+      "category": "attraction",
+      "tags": {
+        "name": "Tsong village",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2398545 27.3623956)"
+    },
+    {
+      "id": "3a82ac87-853a-4e5a-817c-eeec67212525",
+      "osm_id": "node/4509913889",
+      "name": "Upper Mai Hydroelectric Project",
+      "category": "attraction",
+      "tags": {
+        "name": "Upper Mai Hydroelectric Project",
+        "phone": "024690939",
+        "name:en": "Upper Mai Hydroelectric Project(9.98MW)",
+        "tourism": "attraction",
+        "addr:housenumber": "Mabu-9"
+      },
+      "enriched_tags": [
+        "nature",
+        "adventure"
+      ],
+      "summary": "The Upper Mai Hydroelectric Project is a hydroelectric power project located in [location]. It has a capacity of 9.98MW.",
+      "media": null,
+      "location_wkt": "POINT(87.958166 27.0247072)"
+    },
+    {
+      "id": "75c167cb-d0bc-4b9f-95b5-bf2d54007c40",
+      "osm_id": "node/5139521231",
+      "name": "Valley view stp",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Valley view stp",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2445026 27.3549589)"
+    },
+    {
+      "id": "e836490e-45e6-4399-ad80-391ca0bf1309",
+      "osm_id": "node/10839420906",
+      "name": "View of Kanchenjunga from the ridge (best view in Yuksom)",
+      "category": "viewpoint",
+      "tags": {
+        "name": "View of Kanchenjunga from the ridge (best view in Yuksom)",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2204053 27.3626203)"
+    },
+    {
+      "id": "67dca8c6-bc61-4f71-865d-3fcf4a38740a",
+      "osm_id": "node/10839420914",
+      "name": "View of tashiding from the steps down",
+      "category": "viewpoint",
+      "tags": {
+        "name": "View of tashiding from the steps down",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2883409 27.3419135)"
+    },
+    {
+      "id": "d0ce91f7-1096-4f00-bf3d-bc5214a353c8",
+      "osm_id": "node/5139506233",
+      "name": "View over the valley STP",
+      "category": "viewpoint",
+      "tags": {
+        "name": "View over the valley STP",
+        "name:en": "Viewpoint",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2215549 27.3657356)"
+    },
+    {
+      "id": "3d113ac8-dae7-466f-95f6-6310dbb37e39",
+      "osm_id": "node/5139521125",
+      "name": "Viewpoint STP",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Viewpoint STP",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2327004 27.3700348)"
+    },
+    {
+      "id": "014b1d9a-731a-494d-a418-7f47b2d98c8c",
+      "osm_id": "node/7076984887",
+      "name": "viliage",
+      "category": "attraction",
+      "tags": {
+        "name": "viliage",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.1994033 27.362663)"
+    },
+    {
+      "id": "de383a5c-eb61-49ee-b0b0-5fa08c59bb0d",
+      "osm_id": "node/7076984888",
+      "name": "viliage",
+      "category": "attraction",
+      "tags": {
+        "name": "viliage",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2025409 27.3663609)"
+    },
+    {
+      "id": "c7fbecb2-bac0-4cee-9586-347b032b88dd",
+      "osm_id": "node/10839421609",
+      "name": "Village",
+      "category": "attraction",
+      "tags": {
+        "name": "Village",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2328131 27.3699258)"
+    },
+    {
+      "id": "c7ab6381-a1e8-415d-b559-e7e6c62a2f27",
+      "osm_id": "node/343394666",
+      "name": "War Memorial, Batasia Loop",
+      "category": "viewpoint",
+      "tags": {
+        "name": "War Memorial, Batasia Loop",
+        "phone": "+919007995888",
+        "name:hi": "बतासिया लूप",
+        "tourism": "viewpoint",
+        "website": "https://www.bengaltourism.in/",
+        "historic": "memorial",
+        "wikidata": "Q4868648",
+        "wikipedia": "en:Batasia Loop",
+        "addr:postcode": "734102",
+        "opening_hours": "Mo-Su 04:00-17:00",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "cultural",
+        "nature"
+      ],
+      "summary": "Synthetic summary for War Memorial, Batasia Loop used to verify indexing.",
+      "media": [
+        {
+          "url": "https://upload.wikimedia.org/wikipedia/commons/9/94/Batasia_Loop_of_Darjeeling_Himalayan_Railway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "source": "wikimedia",
+          "fetched_at": "2026-12-22T18:16:31.185684Z",
+          "attribution": "Vikramjit Kakati"
+        }
+      ],
+      "location_wkt": "POINT(88.2471186 27.0167011)"
+    },
+    {
+      "id": "a469b15d-2967-43fb-b7c6-512d5a493475",
+      "osm_id": "node/10839420907",
+      "name": "Welcome to Yuksum gate",
+      "category": "attraction",
+      "tags": {
+        "name": "Welcome to Yuksum gate",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [],
+      "summary": null,
+      "media": null,
+      "location_wkt": "POINT(88.2213005 27.3710293)"
+    },
+    {
+      "id": "7af94835-4ad7-413a-8329-0845f01f9865",
+      "osm_id": "node/10831428807",
+      "name": "We love Sikkim sign",
+      "category": "attraction",
+      "tags": {
+        "name": "We love Sikkim sign",
+        "tourism": "attraction",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "photography",
+        "cultural",
+        "family",
+        "nature"
+      ],
+      "summary": "A popular roadside attraction in Sikkim, the 'We love Sikkim' sign is a great spot for photography and a glimpse into the local culture.",
+      "media": [],
+      "location_wkt": "POINT(88.2817905 27.1320176)"
+    },
+    {
+      "id": "0a9da222-7565-414a-b5a1-69e3304b3f8e",
+      "osm_id": "node/4847093722",
+      "name": "Yuksom",
+      "category": "viewpoint",
+      "tags": {
+        "name": "Yuksom",
+        "name:hi": "Yuksom",
+        "tourism": "viewpoint"
+      },
+      "enriched_tags": [
+        "offbeat",
+        "viewpoint",
+        "nature",
+        "adventure",
+        "cultural",
+        "family"
+      ],
+      "summary": "Yuksom is a viewpoint in a remote location, offering scenic views of the surrounding landscape. It is a lesser-known destination, making it an offbeat choice for travelers. The area is rich in natural beauty and offers opportunities for adventure and cultural exploration.",
+      "media": null,
+      "location_wkt": "POINT(88.2342303 27.3716278)"
+    },
+    {
+      "id": "39acfecb-b9ce-4c61-843d-ee2696924a28",
+      "osm_id": "node/4550534789",
+      "name": "zero point Ilam",
+      "category": "attraction",
+      "tags": {
+        "name": "zero point Ilam",
+        "name:en": "zero point Ilam",
+        "tourism": "attraction"
+      },
+      "enriched_tags": [
+        "nature",
+        "adventure",
+        "trek",
+        "cultural"
+      ],
+      "summary": "Zero Point Ilam is a popular trekking destination in Ilam district of Nepal, offering breathtaking views and unique cultural experiences.",
+      "media": null,
+      "location_wkt": "POINT(87.9329743 26.9073357)"
+    },
+    {
+      "id": "66f78694-baa6-4c47-8fb8-119d709d1a57",
+      "osm_id": "node/8667702117",
+      "name": "बालासन घिर्लिंग",
+      "category": "attraction",
+      "tags": {
+        "name": "बालासन घिर्लिंग",
+        "name:en": "Balasun Tea Ropeway",
+        "tourism": "attraction",
+        "addr:street": "Factory's Ring Road",
+        "addr:postcode": "734209",
+        "wandr:country": "IN"
+      },
+      "enriched_tags": [
+        "nature",
+        "adventure"
+      ],
+      "summary": "The Balasun Tea Ropeway, located at बालासन घिर्लिंग, is a popular attraction that offers a unique experience. It is situated on Factory's Ring Road, with a postcode of 734209.",
+      "media": [],
+      "location_wkt": "POINT(88.2496196 26.912379)"
+    }
+  ]
+}

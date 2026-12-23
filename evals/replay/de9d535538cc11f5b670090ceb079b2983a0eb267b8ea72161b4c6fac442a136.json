@@ -5,13 +5,13 @@
   "tool_calls": [
     {
       "name": "build_route",
-      "arguments_json": "{\"days\": \"4\", \"interests\": \"[\\\"trek\\\", \\\"viewpoints\\\"]\"}"
+      "arguments_json": "{}"
     }
   ],
   "usage": {
-    "prompt_tokens": 839,
-    "completion_tokens": 345,
-    "total_tokens": 1184
+    "prompt_tokens": 837,
+    "completion_tokens": 247,
+    "total_tokens": 1084
   },
   "retry_count": 0
 }
