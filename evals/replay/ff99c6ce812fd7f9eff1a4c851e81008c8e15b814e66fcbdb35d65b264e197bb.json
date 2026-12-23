@@ -4,14 +4,14 @@
   "content": null,
   "tool_calls": [
     {
-      "name": "search_places",
-      "arguments_json": "{\"query\": \"Darjeeling\", \"top_k\": 10}"
+      "name": "check_readiness",
+      "arguments_json": "{}"
     }
   ],
   "usage": {
-    "prompt_tokens": 732,
-    "completion_tokens": 324,
-    "total_tokens": 1056
+    "prompt_tokens": 731,
+    "completion_tokens": 222,
+    "total_tokens": 953
   },
   "retry_count": 0
 }

@@ -4,8 +4,8 @@
   "content": "{\n  \"days\": 3,\n  \"budget\": \"mid\",\n  \"interests\": [\"monasteries\", \"offbeat\"],\n  \"include_offbeat\": true,\n  \"include_trekking\": false\n}",
   "usage": {
     "prompt_tokens": 69,
-    "completion_tokens": 1142,
-    "total_tokens": 1211
+    "completion_tokens": 1297,
+    "total_tokens": 1366
   },
   "retry_count": 0
 }

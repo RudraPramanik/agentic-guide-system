@@ -119,12 +119,20 @@ async def _generate_or_fixture(
 
     from tests.travel_engine.fake_routing import FakeRoutingProvider
     from src.planner.service import PlannerService
+    from src.planner.tools.constants import EVAL_SEARCH_TOP_K
     from src.search.client import ensure_places_collection
     from src.search.embeddings import ensure_embedding_model_loaded
+    import src.planner.tools.expand_poi_search as expand_poi_search
+    import src.planner.tools.search_places as search_places
 
     # Lifespan is not running under the CLI — make Qdrant/embeddings available for real retrieval.
     await ensure_places_collection()
     await ensure_embedding_model_loaded()
+    # Product generate stays at SEARCH_DEFAULT_TOP_K. Eval record/replay uses a
+    # wider pool so the candidate set is the indexed destination, not a top-20
+    # cutoff that can drift across Qdrant/embedding hosts.
+    search_places.SEARCH_DEFAULT_TOP_K = EVAL_SEARCH_TOP_K
+    expand_poi_search.SEARCH_DEFAULT_TOP_K = EVAL_SEARCH_TOP_K
 
     dest_id = case.get("destination_id")
     if not dest_id:

@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\n  \"days\": [\n    {\n      \"day\": 1,\n      \"title\": \"Darjeeling Cultural & Natural Explorations\",\n      \"narrative\": \"Start your day at Gombu Rock, then explore the Deshbandu Museum and the Himalayan Mountaineering Institute. Continue to the Natural history museum, stroll along Mall Road, and conclude at the Druk museum, experiencing Darjeeling’s culture, nature, and heritage.\"\n    },\n    {\n      \"day\": 2,\n      \"title\": \"Darjeeling Viewpoints & Local Flavors\",\n      \"narrative\": \"Begin at Tiger Hill and Tenzing Rock for scenic views, then venture to Sikkim entry for an offbeat experience. Visit The Mall Market and finish with Street Food Stalls, enjoying local flavors and cultural sights.\"\n    }\n  ]\n}",
+  "usage": {
+    "prompt_tokens": 1992,
+    "completion_tokens": 2156,
+    "total_tokens": 4148
+  },
+  "retry_count": 0
+}

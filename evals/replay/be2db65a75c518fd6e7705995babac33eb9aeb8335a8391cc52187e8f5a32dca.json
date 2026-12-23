@@ -1,11 +1,11 @@
 {
   "operation": "chat_completion",
   "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
-  "content": "{\n  \"days\": 2,\n  \"budget\": \"budget\",\n  \"interests\": [],\n  \"include_offbeat\": false,\n  \"include_trekking\": false\n}",
+  "content": "{\"days\": 2, \"budget\": \"budget\", \"interests\": [], \"include_offbeat\": false, \"include_trekking\": false}",
   "usage": {
     "prompt_tokens": 70,
-    "completion_tokens": 1187,
-    "total_tokens": 1257
+    "completion_tokens": 2652,
+    "total_tokens": 2722
   },
   "retry_count": 0
 }

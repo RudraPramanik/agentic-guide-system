@@ -80,12 +80,12 @@ def test_stuck_plan_without_schedule_builds_once_then_aborts() -> None:
     ):
         run_stuck_detector(state)
         run_stuck_detector(state)
-    assert state["agent_phase"] == AgentPhase.PLAN
-    assert state.get("abort_triggered") is not True
-    assert state.get("force_next_tool") == "build_schedule"
-    assert "phase_stuck_forced_schedule" in (state.get("warnings") or [])
-    run_stuck_detector(state)
-    run_stuck_detector(state)
+        assert state["agent_phase"] == AgentPhase.PLAN
+        assert state.get("abort_triggered") is not True
+        assert state.get("force_next_tool") == "build_schedule"
+        assert "phase_stuck_forced_schedule" in (state.get("warnings") or [])
+        run_stuck_detector(state)
+        run_stuck_detector(state)
     assert state["agent_phase"] == AgentPhase.WRAP_UP
     assert state["abort_triggered"] is True
     assert "phase_stuck_plan_no_schedule" in (state.get("warnings") or [])
@@ -102,12 +102,12 @@ def test_stuck_discover_without_pois_searches_once_then_aborts() -> None:
     ):
         run_stuck_detector(state)
         run_stuck_detector(state)
-    assert state["agent_phase"] == AgentPhase.DISCOVER
-    assert state.get("abort_triggered") is not True
-    assert state.get("force_next_tool") == "search_places"
-    assert "phase_stuck_forced_search" in (state.get("warnings") or [])
-    run_stuck_detector(state)
-    run_stuck_detector(state)
+        assert state["agent_phase"] == AgentPhase.DISCOVER
+        assert state.get("abort_triggered") is not True
+        assert state.get("force_next_tool") == "search_places"
+        assert "phase_stuck_forced_search" in (state.get("warnings") or [])
+        run_stuck_detector(state)
+        run_stuck_detector(state)
     assert state["agent_phase"] == AgentPhase.WRAP_UP
     assert state["abort_triggered"] is True
     assert "phase_stuck_discover_no_pois" in (state.get("warnings") or [])

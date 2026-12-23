@@ -1,11 +1,11 @@
 {
   "operation": "chat_completion",
   "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
-  "content": "{\n  \"days\": 2,\n  \"budget\": \"mid\",\n  \"interests\": [\"parks\", \"museums\", \"interactive activities\"],\n  \"include_offbeat\": false,\n  \"include_trekking\": false\n}",
+  "content": "{\n  \"days\": 2,\n  \"budget\": \"mid\",\n  \"interests\": [\"family activities\", \"sightseeing\"],\n  \"include_offbeat\": false,\n  \"include_trekking\": false\n}",
   "usage": {
     "prompt_tokens": 67,
-    "completion_tokens": 1316,
-    "total_tokens": 1383
+    "completion_tokens": 1286,
+    "total_tokens": 1353
   },
   "retry_count": 0
 }

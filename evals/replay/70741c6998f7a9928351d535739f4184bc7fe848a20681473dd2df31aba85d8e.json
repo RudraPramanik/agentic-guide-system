@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Cultural & Natural Explorations\", \"narrative\": \"Start the journey with a mix of scenic viewpoints and historic museums, immersing in the region's heritage before ending the day with a stroll along a lively boulevard.\"}, {\"day\": 2, \"title\": \"Hilltop Vistas & Local Flavors\", \"narrative\": \"Begin with elevated viewpoints and rock landmarks, then transition to mountain entries and bustling market stalls offering street food and local crafts.\"}, {\"day\": 3, \"title\": \"Farewell & Leisure\", \"narrative\": \"Conclude the trip with a relaxed morning and final reflections on the mountain experiences before departure.\"}]}",
+  "usage": {
+    "prompt_tokens": 1992,
+    "completion_tokens": 3032,
+    "total_tokens": 5024
+  },
+  "retry_count": 0
+}

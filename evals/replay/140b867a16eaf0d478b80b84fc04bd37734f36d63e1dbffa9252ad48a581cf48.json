@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Day 1: Viewpoints, Museums & Memorials\", \"narrative\": \"Start at Gombu Rock, a peaceful viewpoint showcasing the region's natural beauty. Then visit the Deshbandu Museum to delve into local history and culture. Continue to Sikkim entry, followed by the Gandhi statue, the Tomb of Tenzing Norgay, and finish at the Druk museum, each stop offering unique cultural and natural insights.\"}]}",
+  "usage": {
+    "prompt_tokens": 1407,
+    "completion_tokens": 2192,
+    "total_tokens": 3599
+  },
+  "retry_count": 0
+}

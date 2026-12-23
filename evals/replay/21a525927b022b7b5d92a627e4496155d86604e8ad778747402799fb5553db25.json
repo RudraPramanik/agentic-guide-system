@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Viewpoints and Cultural Museums\", \"narrative\": \"Exploring Darjeeling's scenic hilltops and historic museums, with stops at Tiger Hill, Tenzing Rock, Deshbandu Museum, Himalayan Mountaineering Institute, and Druk museum, offering views, photography opportunities, and cultural insights.\"}, {\"day\": 2, \"title\": \"Heritage, Nature, and Street Flavors\", \"narrative\": \"Visiting a historic hotel with city views, a cultural rock formation, a natural history museum, the Sikkim entry point, and street food stalls, blending architecture, nature, and local cuisine.\"}]}",
+  "usage": {
+    "prompt_tokens": 2044,
+    "completion_tokens": 3501,
+    "total_tokens": 5545
+  },
+  "retry_count": 0
+}

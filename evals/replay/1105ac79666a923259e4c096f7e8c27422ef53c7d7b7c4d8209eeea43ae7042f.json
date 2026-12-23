@@ -10,8 +10,8 @@
   ],
   "usage": {
     "prompt_tokens": 706,
-    "completion_tokens": 260,
-    "total_tokens": 966
+    "completion_tokens": 217,
+    "total_tokens": 923
   },
   "retry_count": 0
 }

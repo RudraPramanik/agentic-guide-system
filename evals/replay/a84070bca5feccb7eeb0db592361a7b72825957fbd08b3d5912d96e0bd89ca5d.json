@@ -1,0 +1,11 @@
+{
+  "operation": "chat_completion",
+  "model": "nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+  "content": "{\"days\": [{\"day\": 1, \"title\": \"Darjeeling Morning to Evening\", \"narrative\": \"The day begins with visits to viewpoints and a natural history museum, followed by Sikkim entry, street food stalls, a Gandhi statue, and ends at a peaceful park.\"}, {\"day\": 2, \"title\": \"Darjeeling Viewpoints and Memorials\", \"narrative\": \"Start at a war memorial and panoramic loop, then explore a rock landmark, a museum, a bustling market, and conclude at a historic tomb.\"}, {\"day\": 3, \"title\": \"Darjeeling Cultural Finale\", \"narrative\": \"The final day offers continued exploration of Darjeeling's culture and landscapes, with leisure time for final sights and experiences.\"}]}",
+  "usage": {
+    "prompt_tokens": 2006,
+    "completion_tokens": 3808,
+    "total_tokens": 5814
+  },
+  "retry_count": 0
+}
